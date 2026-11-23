@@ -20,15 +20,15 @@
 
 This report presents the results of an API penetration test conducted against VAmPI, a deliberately vulnerable training application. The assessment was performed in an authorized lab environment and focused on identifying security weaknesses that could lead to unauthorized access and privilege escalation.
 
-**Risk Rating**
+## 1.1 Risk Rating
 
 Severity was assigned based on exploitability, impact, and data sensitivity.
 
-**Overall Result**
+## 1.2 Overall Result
 
 The target was fully compromised. Both user-level and admin-level access were successfully obtained through multiple vulnerabilities.
 
-**Key Findings**
+## 1.3 Key Findings
 
 During the assessment, several critical and medium-risk issues were identified:
 
@@ -48,11 +48,11 @@ During the assessment, several critical and medium-risk issues were identified:
 
 * Missing rate limiting | **Medium**
 
-**Business Impact**
+## 1.4 Business Impact
 
 An attacker with network access could achieve an account with admin privileges, through JWT bypass or by adding admin: true while registering an account, read every user's data without authentication, dump the entire database through a SQL injection vulnerability or change other users' passwords.
 
-**Priority Recommendations**
+## 1.5 Priority Recommendations
 
 1. **JWT bypass via weak signing key** - Replace the weak JWT secret with a strong, randomly generated key stored in a secret manager, and rotate it immediately to invalidate all forged tokens.
 
@@ -70,6 +70,53 @@ An attacker with network access could achieve an account with admin privileges, 
 
 8. **Missing rate limiting** - Implement per-IP and per-account rate limiting with exponential backoff and account lockout on the login endpoint.
 
-**Overall Security Posture**
+## 1.6 Overall Security Posture
 
 The security level of the target is considered high risk. Immediate remediation of the identified issues is strongly recommended.
+
+# 2. Scope and Objectives
+
+## 2.1 Scope
+
+The assessment was limited to the VAmPI, a vulnerable training application.
+
+| Attribute | Details |
+|---|---|
+Target | VAmPI 
+Target IP | localhost:5000
+Exposed endpoints | /books/v1, /books/v1/{book_title}, /me, /users/v1, /users/v1/_debug, /users/v1/login, /users/v1/register, /users/v1/{username}, /users/v1/{username}/email, /users/v1/{username}/password
+Assessment environment | Authorized vulnerable training application
+
+## 2.2 Objectives
+
+The primary objectives were to:
+
+* Enumerate exposed endpoints and assess their authentication and authorization controls
+
+* Identify and exploit vulnerabilities
+
+* Investigate vulnerable endpoints and recover potentially exposed credentials or logic flaws
+
+* Demonstrate the impact of the identified weaknesses using proof of compromise evidence.
+
+# 3. Methodology
+
+The assessment followed a structured API penetration testing workflow consisting of the following phases:
+
+1. **Reconnaissance:** Identification of exposed endpoints
+
+2. **Enumeration:** Discover exposed endpoints, HTTP methods, authentication, and authorization controls
+
+3. **Exploitation:** Identification of possible vulnerabilities and exploiting them
+
+4. **Credential discovery:** Extraction of user credentials via exposed endpoints and SQL injection
+
+5. **Privilege escalation:** Using a vulnerability to achieve an account with admin privileges
+
+6. **Verification:** Confirmation of elevated privileges
+
+**Tools used:**
+
+* Burp Suite
+
+* sqlmap
