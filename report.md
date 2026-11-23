@@ -24,21 +24,21 @@ The target was fully compromised. Both user-level and admin-level access were su
 
 During the assessment, several critical and medium-risk issues were identified:
 
-* JWT bypass via weak signing key, allowing to access admin account.
+* JWT bypass via weak signing key, allowing to access admin account. | **Critical**
 
-* Mass assignment (admin: true) allowing to create account with admin privileges.
+* Mass assignment (admin: true) allowing to create account with admin privileges. | **Critical**
 
-* Unauthenticated access allowing retrevie every user data without authentication
+* Unauthenticated access allowing retrevie every user data without authentication | **Critical**
 
-* Full DB dump using SQL injection
+* Full DB dump using SQL injection | **Critical**
 
-* Unauthorized password/email change which lead to account takeover
+* Unauthorized password/email change which lead to account takeover | **Critical**
 
-* /_debug endpoint returning all of every user data in plaintext without authentication
+* /_debug endpoint returning all of every user data in plaintext without authentication | **Critical**
 
-* User enumeration 
+* User enumeration | **Medium**
 
-* Missing rate limiting
+* Missing rate limiting | **Medium**
 
 **Bussines Impact**
 
@@ -48,4 +48,20 @@ An attacker with network access could achieve account with admin privileges, by 
 
 1. **JWT bypass via weak signing key** - Replace the weak JWT secret wit a strong, randomly generated key stored in a secret manager, and rotate it immediately to invalidate all forged tokens.
 
-2. **Mass assignment (admin: true)** 
+2. **Mass assignment (admin: true)** - Implement an allowlist of accepted fields on registration and profile update endpoints, so privilege fields like **is_admin**, **admin** and **role** are rejected and only assignable via a dedicated admin endpoint.
+
+3. **Unauthenticated access to user data** - Enforce authentication and object-level authorization on every endpoint that returns user data, and verify that the requested resource belongs to the authenticated user. 
+
+4. **Full DB dump via SQL injection** - Replace string-concatenated queries with parameterized statements and validate input on the **username** parameter.
+
+5. **Unauthorized password/email change** - Require the current password and a valid authorization check before any credential or email change, and bind the action to the authenticated user's own account.
+
+6. **/_debug endpoint exposing plaintext user data** - Remove the debug endpoint from all environments and never return sensitive fields such as password in API responses.
+
+7. **User enumeration** - Return a single generic error message for all authentication failures (e.g., "Invalid credentials") regardless of whether the username exists.
+
+8. **Missing rate limiting** - implement per-IP and per-account rate limiting with exponential backoff and account lockout on the login endpoint.
+
+**Overall Security Posture**
+
+The security level of the target is considered very low. Immediate remediation of the identified issues is strongly recommended.
