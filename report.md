@@ -84,9 +84,29 @@ The assessment was limited to the VAmPI, a vulnerable training application.
 |---|---|
 Target | VAmPI 
 Target IP | localhost:5000
-Exposed endpoints | /books/v1, /books/v1/{book_title}, /me, /users/v1, /users/v1/_debug, /users/v1/login, /users/v1/register, /users/v1/{username}, /users/v1/{username}/email, /users/v1/{username}/password
 Assessment environment | Authorized vulnerable training application
 
+**Exposed endpoints:**
+
+* /books/v1
+
+* /books/v1/{book_title}
+
+* /me
+
+* /users/v1
+
+* /users/v1/_debug
+
+* /users/v1/login
+
+* /users/v1/register
+
+* /users/v1/{username}
+
+* /users/v1/{username}/email
+
+* /users/v1/{username}/password
 ## 2.2 Objectives
 
 The primary objectives were to:
