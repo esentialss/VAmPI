@@ -78,11 +78,11 @@ The security level of the target is considered high risk. Immediate remediation 
 
 ## 2.1 Scope
 
-The assessment was limited to the VAmPI, a vulnerable training application.
+The assessment was limited to VAmPI, a vulnerable training application.
 
 | Attribute | Details |
 |---|---|
-Target | VAmPI 
+Target | VAmPI
 Target IP | localhost:5000
 Assessment environment | Authorized vulnerable training application
 
@@ -107,6 +107,7 @@ Assessment environment | Authorized vulnerable training application
 * /users/v1/{username}/email
 
 * /users/v1/{username}/password
+
 ## 2.2 Objectives
 
 The primary objectives were to:
