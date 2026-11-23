@@ -2,7 +2,7 @@
 
 ## VAmPI
 
-**Date:** 23.11.2026
+**Date:** 2026-11-23
 
 **Author:** Essentials
 
@@ -50,7 +50,7 @@ During the assessment, several critical and medium-risk issues were identified:
 
 **Business Impact**
 
-An attacker with network access could achieve an account with admin privileges, through JWT bypass or by adding admin: true while registering an account, read every user's data without authentication, dump the entire database through a SQL injection vulnerability or change other user's passwords.
+An attacker with network access could achieve an account with admin privileges, through JWT bypass or by adding admin: true while registering an account, read every user's data without authentication, dump the entire database through a SQL injection vulnerability or change other users' passwords.
 
 **Priority Recommendations**
 
