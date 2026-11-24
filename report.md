@@ -38,11 +38,13 @@ During the assessment, several critical and medium-risk issues were identified:
 
 * **/users/v1/{username}** endpoint returns user data in plaintext without authentication | **Critical**
 
+* **/users/v1** retrieves all users email address and username | **Critical**
+
 * Full DB dump using SQL injection through /users/v1/{username} endpoint | **Critical**
 
 * Unauthorized password change through /users/v1/{username}/password endpoint which can lead to account takeover | **Critical**
 
-* /_debug endpoint returning every user's data in plaintext without authentication | **Critical**
+* /_debug endpoint returning every user's data in plaintext without authentication (admin, email, password, username) | **Critical**
 
 * User enumeration | **Medium**
 
@@ -70,7 +72,17 @@ An attacker with network access could achieve an account with admin privileges, 
 
 8. **Missing rate limiting** - Implement per-IP and per-account rate limiting with exponential backoff and account lockout on the login endpoint.
 
-## 1.6 Overall Security Posture
+## 1.6 Tested but not vulnerable
+
+Not vulnerable endpoints list:
+
+* **/createdb** - Setup endpoint, not part of the attack surface. Listed for completeness.
+
+* **/users/v1/{username}/email** - Tested for unauthorized email change, the endpoint correctly enforces object level authorization. No finding.
+
+* **/books/v1/{book_title}** - Tested for BOLA on the *secret* field, the endpoint correctly returns only the authenticated user's secret. No finding.
+
+## 1.7 Overall Security Posture
 
 The security level of the target is considered high risk. Immediate remediation of the identified issues is strongly recommended.
 
@@ -144,21 +156,21 @@ The assessment followed a structured API penetration testing workflow consisting
 
 * sqlmap
 
-# 4. Reconnaissance and endpoints Enumeration
+# 4. Reconnaissance and Endpoint Enumeration
 
 ## 4.1 Creating database
 
-Before discovering and enumerating exposed endpoints I visited http://127.0.0.1:5000/createdb so application could create data for testing.
+Before discovering and enumerating exposed endpoints, I visited http://127.0.0.1:5000/createdb so application could create data for testing.
 
-## 4.2 Endpoints Enumeration
+## 4.2 Endpoint Enumeration
 
-To enumerate exposed endpoints I visited Swagger UI under http://127.0.0.1:5000/ui/ link, after visiting i could successfully enumerate exposed endpoints, HTTP methods, authentication, and authorization controls.
+To enumerate exposed endpoints I visited Swagger UI under http://127.0.0.1:5000/ui/ link, after visiting, I could successfully enumerate exposed endpoints, HTTP methods, authentication, and authorization controls.
 
 **Results:**
 
-| Endpoint | HTTP Method | Require Authorization | Require Admin Privileges | Function |
+| Endpoint | HTTP Method | Authentication Required | Requires Admin Privileges | Function |
 |---|---|---|---|---|
-/books/v1 | GET | No | No | Retrieves all books 
+/books/v1 | GET | No | No | Retrieves all books
 /books/v1 | POST | Yes | No | Add new book
 /books/v1/{book_title} | GET | Yes | No |Retrieves book by title along with secret
 /createdb | GET | No | No | Creates and populates the database with dummy data
@@ -172,3 +184,4 @@ To enumerate exposed endpoints I visited Swagger UI under http://127.0.0.1:5000/
 /users/v1/{username}/email | PUT | Yes | No | Update users email
 /users/v1/{username}/password | PUT | Yes | No | Update users password
 
+**Note:** "Yes" in "Authentication Required" means a valid JWT is required. It does not mean object-level authorization is enforced. For example, *PUT /users/v1/{username}/password* requires authentication but does not verify that the authenticated user owns the target account - see finding "Unauthorized password change".
