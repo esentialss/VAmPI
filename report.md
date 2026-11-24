@@ -226,13 +226,13 @@ Each finding follows the structure below:
 
 **Description**
 
-The application signs JWTs with a weak, guessable secret. An attacker who obtains a valid token can crack the signing key and forge a new token with arbitrary claims. By changing the **sub** claim to **admin**, the attacker gains administrative access. By setting **exp** to a future timestamp, the attacker can extend the token's lifetime beyond its intended expiration.
+The application signs JWTs with a weak, guessable secret. An attacker who obtains a valid token can crack the signing key and forge a new token with arbitrary claims. By changing the **sub** claim to **admin**, the attacker gains administrative access. By setting **exp** to a far-future timestamp, the attacker can extend the token's lifetime beyond its intended expiration.
 
 **Steps to Reproduce**
 
 1. Log in via POST /users/v1/login with valid credentials and capture the JWT from the response.
 
-2. Crack the HMAC secret offline using hydra with a wordlist:
+2. Crack the HMAC secret offline using hashcat with a wordlist:
    
    hashcat -m 16500 token.txt /usr/share/wordlists/rockyou.txt
 
@@ -240,13 +240,13 @@ The application signs JWTs with a weak, guessable secret. An attacker who obtain
 
    - "sub": "admin" 
    
-   - "exp": <future Unix timestapm, e.g. 1895445914>
+   - "exp": <future Unix timestamp, e.g. 1895445914>
 
 4. Re-sign the modified token with the recovered secret using jwt_tool: 
 
    jwt_tool <TOKEN> -T -S hs256 -p "<RECOVERED_SECRET>"
 
-5. Send an administrative request with the forget token:
+5. Send an administrative request with the forged token:
  
    DELETE /users/v1/<target_user> HTTP/1.1
    
