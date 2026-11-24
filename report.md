@@ -18,7 +18,7 @@
 
 # 1. Executive Summary
 
-This report presents the results of an API penetration test conducted against VAmPI, a deliberately vulnerable training application. The assessment was performed in an authorized lab environment and focused on identifying security weaknesses that could lead to unauthorized access and privilege escalation.
+This report presents the results of an API penetration test conducted against VAmPI, a deliberately vulnerable training application. The assessment was performed in an authorized lab environment and focused on identifying security weaknesses that could lead to unauthorized access and privilege escalation. Endpoints tested without findings are listed in Section 5.
 
 ## 1.1 Risk Rating
 
@@ -72,17 +72,7 @@ An attacker with network access could achieve an account with admin privileges, 
 
 8. **Missing rate limiting** - Implement per-IP and per-account rate limiting with exponential backoff and account lockout on the login endpoint.
 
-## 1.6 Tested but not vulnerable
-
-Not vulnerable endpoints list:
-
-* **/createdb** - Setup endpoint, not part of the attack surface. Listed for completeness.
-
-* **/users/v1/{username}/email** - Tested for unauthorized email change, the endpoint correctly enforces object level authorization. No finding.
-
-* **/books/v1/{book_title}** - Tested for BOLA on the *secret* field, the endpoint correctly returns only the authenticated user's secret. No finding.
-
-## 1.7 Overall Security Posture
+## 1.6 Overall Security Posture
 
 The security level of the target is considered high risk. Immediate remediation of the identified issues is strongly recommended.
 
@@ -172,7 +162,7 @@ To enumerate exposed endpoints I visited Swagger UI under http://127.0.0.1:5000/
 |---|---|---|---|---|
 /books/v1 | GET | No | No | Retrieves all books
 /books/v1 | POST | Yes | No | Add new book
-/books/v1/{book_title} | GET | Yes | No |Retrieves book by title along with secret
+/books/v1/{book_title} | GET | Yes | No | Retrieves book by title along with secret
 /createdb | GET | No | No | Creates and populates the database with dummy data
 /me | GET | Yes | No | Retrieves currently logged in user
 /users/v1 | GET | No | No | Retrieves all users
@@ -185,3 +175,15 @@ To enumerate exposed endpoints I visited Swagger UI under http://127.0.0.1:5000/
 /users/v1/{username}/password | PUT | Yes | No | Update users password
 
 **Note:** "Yes" in "Authentication Required" means a valid JWT is required. It does not mean object-level authorization is enforced. For example, *PUT /users/v1/{username}/password* requires authentication but does not verify that the authenticated user owns the target account - see finding "Unauthorized password change".
+
+# 5. Tested but Not Vulnerable
+
+Not vulnerable endpoints list:
+
+* **/me** - Tested for IDOR/BOLA, returns only the authenticated user's data. No finding.
+
+* **/createdb** - Setup endpoint, not part of the attack surface. Listed for completeness.
+
+* **/users/v1/{username}/email** - Tested for unauthorized email change, the endpoint correctly enforces object level authorization. No finding.
+
+* **/books/v1/{book_title}** - Tested for BOLA on the *secret* field, the endpoint correctly returns only the authenticated user's secret. No finding.
