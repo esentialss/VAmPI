@@ -83,7 +83,7 @@ The assessment was limited to VAmPI, a vulnerable training application.
 | Attribute | Details |
 |---|---|
 Target | VAmPI
-Target IP | localhost:5000
+Target IP | 127.0.0.1:5000
 Assessment environment | Authorized vulnerable training application
 
 **Exposed endpoints:**
@@ -107,6 +107,8 @@ Assessment environment | Authorized vulnerable training application
 * /users/v1/{username}/email
 
 * /users/v1/{username}/password
+
+* /createdb
 
 ## 2.2 Objectives
 
@@ -141,3 +143,20 @@ The assessment followed a structured API penetration testing workflow consisting
 * Burp Suite
 
 * sqlmap
+
+# 4. Reconnaissance and endpoints Enumeration
+
+## 4.1 Creating database
+
+Before discovering and enumerating exposed endpoints I visited http://127.0.0.1:5000/createdb so application could create data for testing.
+
+## 4.2 Endpoints Enumeration
+
+To enumerate exposed endpoints I visited Swagger UI under http://127.0.0.1:5000/ui/ link, after visiting i could successfully enumerate exposed endpoints, HTTP methods, authentication, and authorization controls.
+
+**Results:**
+
+| Endpoint | HTTP Method | Require Authorization | Require Admin Privileges | Function |
+|---|---|---|---|---|
+/books/v1 | GET | No | No | Retrieves all books 
+/books/v1 | POST | No | No | Add new book
