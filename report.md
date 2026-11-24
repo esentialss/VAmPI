@@ -216,4 +216,24 @@ Each finding follows the structure below:
 
 * **References** - OWASP
 
-  
+## 6.1 F-01: JWT bypass via weak signing key
+
+**Severity:** Critical
+
+**Endpoint/Component:** POST /users/v1/login
+
+**OWASP Reference:** API2:2023 Broken Authentication
+
+**Description**
+
+JWT bypass via weak signing key allow to manipulate existing Authorization: Bearer token or create new, by cracking token attacker can gain signing key, which lead to the possibility of editing existing token, changing the "sub": "test" field to "sub": "admin" allow to login to specific account with admin privileges, and changing the "exp": "xxxxxx" field allow to extend the token's expiration time.
+
+**Steps to Reproduce**
+
+1. **Getting Authorization: Bearer token**
+
+To get a token, a new test account was created using /users/v1/register endpoint, with this JSON content in request body.
+
+
+
+then login on the account using /users/v1/login endpoint. (It's not necessary to create new account to get token, skipping registration part to login part with valid credentials also provide token.)
