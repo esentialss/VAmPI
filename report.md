@@ -216,7 +216,7 @@ Each finding follows the structure below:
 
 * **References** - OWASP
 
-## 6.1 F-01: JWT bypass via weak signing key
+## 6.2 F-01: JWT bypass via weak signing key
 
 **Severity:** Critical
 
@@ -226,14 +226,30 @@ Each finding follows the structure below:
 
 **Description**
 
-JWT bypass via weak signing key allow to manipulate existing Authorization: Bearer token or create new, by cracking token attacker can gain signing key, which lead to the possibility of editing existing token, changing the "sub": "test" field to "sub": "admin" allow to login to specific account with admin privileges, and changing the "exp": "xxxxxx" field allow to extend the token's expiration time.
+The application signs JWTs with a weak, guessable secret. An attacker who obtains a valid token can crack the signing key and forge a new token with arbitrary claims. By changing the **sub** claim to **admin**, the attacker gains administrative access. By setting **exp** to a future timestamp, the attacker can extend the token's lifetime beyond its intended expiration.
 
 **Steps to Reproduce**
 
-1. **Getting Authorization: Bearer token**
+1. Log in via POST /users/v1/login with valid credentials and capture the JWT from the response.
 
-To get a token, a new test account was created using /users/v1/register endpoint, with this JSON content in request body.
+2. Crack the HMAC secret offline using hydra with a wordlist:
+   
+   hashcat -m 16500 token.txt /usr/share/wordlists/rockyou.txt
 
+3. Decode the payload and modify two claims:
 
+   - "sub": "admin" 
+   
+   - "exp": <future Unix timestapm, e.g. 1895445914>
 
-then login on the account using /users/v1/login endpoint. (It's not necessary to create new account to get token, skipping registration part to login part with valid credentials also provide token.)
+4. Re-sign the modified token with the recovered secret using jwt_tool: 
+
+   jwt_tool <TOKEN> -T -S hs256 -p "<RECOVERED_SECRET>"
+
+5. Send an administrative request with the forget token:
+ 
+   DELETE /users/v1/<target_user> HTTP/1.1
+   
+   Authorization: Bearer <FORGED_TOKEN>
+
+6. Verify success: the API returns 200 OK and the target user is deleted, confirming admin-level access.
