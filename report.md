@@ -187,3 +187,33 @@ Not vulnerable endpoints list:
 * **/users/v1/{username}/email** - Tested for unauthorized email change, the endpoint correctly enforces object level authorization. No finding.
 
 * **/books/v1/{book_title}** - Tested for BOLA on the *secret* field, the endpoint correctly returns only the authenticated user's secret. No finding.
+
+# 6. Detailed Findings
+
+## 6.1 Finding Naming and Structure 
+
+Each finding follows the structure below:
+
+* **ID** - Unique identifier (F-01, F-02, ...)
+
+* **Title** - Short, descriptive 
+
+* **Severity** - Critical/High/Medium/Low
+
+* **Endpoint/Component** - Where the issue was found
+
+* **OWASP Reference** - API Top 10 category
+
+* **Description** - What the issue is
+
+* **Steps to Reproduce** - Numbered, minimal, reproducible
+
+* **Evidence** - Request / Response (redacted)
+
+* **Impact** - Technical and business
+
+* **Remediation** - Concrete fix
+
+* **References** - OWASP
+
+  
