@@ -159,4 +159,16 @@ To enumerate exposed endpoints I visited Swagger UI under http://127.0.0.1:5000/
 | Endpoint | HTTP Method | Require Authorization | Require Admin Privileges | Function |
 |---|---|---|---|---|
 /books/v1 | GET | No | No | Retrieves all books 
-/books/v1 | POST | No | No | Add new book
+/books/v1 | POST | Yes | No | Add new book
+/books/v1/{book_title} | GET | Yes | No |Retrieves book by title along with secret
+/createdb | GET | No | No | Creates and populates the database with dummy data
+/me | GET | Yes | No | Retrieves currently logged in user
+/users/v1 | GET | No | No | Retrieves all users
+/users/v1/_debug | GET | No | No | Retrieves all details for all users
+/users/v1/login | POST | No | No | Login to VAmPI
+/users/v1/register | POST | No | No | Register new user
+/users/v1/{username} | DELETE | Yes | Yes | Deletes user by username (Only Admins)
+/users/v1/{username} | GET | No | No | Retrieves user by username
+/users/v1/{username}/email | PUT | Yes | No | Update users email
+/users/v1/{username}/password | PUT | Yes | No | Update users password
+
