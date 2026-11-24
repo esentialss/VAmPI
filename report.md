@@ -110,7 +110,7 @@ Assessment environment | Authorized vulnerable training application
 
 * /users/v1/{username}/password
 
-* /createdb
+* /createdb (setup endpoint)
 
 ## 2.2 Objectives
 
