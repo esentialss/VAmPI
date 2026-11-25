@@ -32,7 +32,7 @@ The target was fully compromised. Both user-level and admin-level access were su
 
 During the assessment, several critical and medium-risk issues were identified:
 
-* JWT bypass via weak signing key, allowing access to the admin account | **Critical**
+* JWT bypass via weak signing key, allowing an attacker to access the admin account | **Critical**
 
 * Mass assignment (admin: true) allowing creation of an account with admin privileges | **Critical**
 
@@ -190,33 +190,7 @@ Not vulnerable endpoints list:
 
 # 6. Detailed Findings
 
-## 6.1 Finding Naming and Structure 
-
-Each finding follows the structure below:
-
-* **ID** - Unique identifier (F-01, F-02, ...)
-
-* **Title** - Short, descriptive 
-
-* **Severity** - Critical/High/Medium/Low
-
-* **Endpoint/Component** - Where the issue was found
-
-* **OWASP Reference** - API Top 10 category
-
-* **Description** - What the issue is
-
-* **Steps to Reproduce** - Numbered, minimal, reproducible
-
-* **Evidence** - Request / Response (redacted)
-
-* **Impact** - Technical and business
-
-* **Remediation** - Concrete fix
-
-* **References** - OWASP
-
-## 6.2 F-01: JWT bypass via weak signing key
+## F-01: JWT bypass via weak signing key
 
 **Severity:** Critical
 
@@ -242,14 +216,49 @@ The application signs JWTs with a weak, guessable secret. An attacker who obtain
    
    - "exp": <future Unix timestamp, e.g. 1895445914>
 
-4. Re-sign the modified token with the recovered secret using jwt_tool: 
+4. Re-sign the modified token with the recovered secret using jwt.io: 
 
-   jwt_tool <TOKEN> -T -S hs256 -p "<RECOVERED_SECRET>"
+   Open https://www.jwt.io/ and paste the modified token into the Encoded field.
 
-5. Send an administrative request with the forged token:
+   In the Decoded section, verify that the payload contains the modified claims ("sub": "admin" and the future "exp").
+
+   Scroll down to the Verify Signature section.
+
+   Paste the recovered secret into the input field (e.g., your-256-bit-secret).
+
+   Ensure the Algorithm is set to HS256.
+
+   Copy the newly generated token from the Encoded field - this is the forged token.
+
+6. Send an administrative request with the forged token:
  
    DELETE /users/v1/<target_user> HTTP/1.1
    
    Authorization: Bearer <FORGED_TOKEN>
 
-6. Verify success: the API returns 200 OK and the target user is deleted, confirming admin-level access.
+7. Verify success: the API returns 200 OK and the target user is deleted, confirming admin-level access.
+
+**Evidence**
+
+# 1. Log in and capturing the JWT token
+
+Request:
+
+POST /users/v1/login HTTP/1.1
+
+Content-Type: application/json
+
+{
+      "password":"[REDACTED]",
+      "username":"test"
+}
+
+Response:
+
+HTTP/1.1 200 OK
+
+{
+      "auth_token":"[REDACTED]",
+      "message":"Successfully logged in.",
+      "status":"success"
+}
