@@ -291,3 +291,7 @@ HTTP/1.1 200 OK
       },
       "status":"success"
 }
+
+**Impact**
+
+A weak JWT secret allows an attacker to brute-force the signing key and forge tokens with arbitrary privileges. In practice, it means full application takeover. An attacker can impersonate any user, including an administrator, and gain access to all administrative functions. From a business perspective, it leads to the loss of data confidentiality and integrity -- an attacker can read, modify, and delete other users' data. It can also result in compliance violations if user data is subject to protection (e.g., GDPR). 
