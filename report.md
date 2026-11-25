@@ -218,7 +218,7 @@ The application signs JWTs with a weak, guessable secret. An attacker who obtain
 
 4. Re-sign the modified token with the recovered secret using jwt.io: 
 
-   Open https://www.jwt.io/ and paste the modified token into the Encoded field.
+   Open https://jwt.io/ and paste the modified token into the Encoded field.
 
    In the Decoded section, verify that the payload contains the modified claims ("sub": "admin" and the future "exp").
 
@@ -230,17 +230,17 @@ The application signs JWTs with a weak, guessable secret. An attacker who obtain
 
    Copy the newly generated token from the Encoded field - this is the forged token.
 
-6. Send an administrative request with the forged token:
+5. Send an administrative request with the forged token:
  
    DELETE /users/v1/<target_user> HTTP/1.1
    
    Authorization: Bearer <FORGED_TOKEN>
 
-7. Verify success: the API returns 200 OK and the target user is deleted, confirming admin-level access.
+6. Verify success: the API returns 200 OK and the target user is deleted, confirming admin-level access.
 
 **Evidence**
 
-# 1. Log in and capturing the JWT token
+#### 1. Log in and capturing the JWT token
 
 Request:
 
