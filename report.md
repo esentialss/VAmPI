@@ -305,5 +305,3 @@ A weak JWT secret allows an attacker to brute-force the signing key and forge to
 3. Implement key rotation and revoke all active tokens after each rotation, so forged tokens expire immediately.
 
 4. Shorten token lifetime (TTL) to a few minutes and implement refresh token rotation to limit the window of exploitation for an intercepted token.
-
-**References**
