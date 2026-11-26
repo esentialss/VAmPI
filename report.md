@@ -305,3 +305,15 @@ A weak JWT secret allows an attacker to brute-force the signing key and forge to
 3. Implement key rotation and revoke all active tokens after each rotation, so forged tokens expire immediately.
 
 4. Shorten token lifetime (TTL) to a few minutes and implement refresh token rotation to limit the window of exploitation for an intercepted token.
+
+## F-02: Mass assignment (admin: true)
+
+**Severity:** Critical
+
+**Endpoint/Component:** POST /users/v1/register
+
+**OWASP Reference**: API3:2023 - Broken Object Property Level Authorization
+
+**Description**
+
+The application allows an attacker to edit the JSON payload during registration without a server-side check to verify whether the user has permission to edit or add payload fields. By adding **admin: true** during registration, an attacker can create an account with admin privileges. This occurs because the server binds all fields from the request body directly to the user object, without an allowlist of accepted fields.
