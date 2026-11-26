@@ -395,3 +395,15 @@ HTTP/1.1 200 OK
       },
       "status":"success"
 }
+
+**Impact**
+
+Mass assignment allows an attacker to create an account with admin privileges without any prior authorization. In practice, it means full application takeover - the attacker gains access to all administrative functions, the attacker can also read and modify other users' data and delete accounts. From a business point of view, it leads to a complete loss of confidentiality, integrity, and availability.
+
+**Remediation**
+
+1. Implement an allowlist of accepted fields on registration and profile edit endpoints, so fields such as **admin** are rejected.
+
+2. Map the request body explicitly to internal properties instead of binding the raw request body to the model.
+
+3. Grant admin privileges only through a dedicated, authorized endpoint - never during registration or profile editing.
