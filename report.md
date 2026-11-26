@@ -317,3 +317,11 @@ A weak JWT secret allows an attacker to brute-force the signing key and forge to
 **Description**
 
 The application allows an attacker to edit the JSON payload during registration without a server-side check to verify whether the user has permission to edit or add payload fields. By adding **admin: true** during registration, an attacker can create an account with admin privileges. This occurs because the server binds all fields from the request body directly to the user object, without an allowlist of accepted fields.
+
+**Steps to Reproduce**
+
+1. Register a new account via POST /users/v1/register by adding **admin: true** to the JSON request body
+
+2. Log in via POST /users/v1/login with the credentials used during registration and capture the JWT from response
+
+3. Send a GET /me request with the **Authorization: Bearer [TOKEN]** header to verify whether the newly registered account has the **admin: true** field.
