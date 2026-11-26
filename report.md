@@ -320,9 +320,9 @@ The application allows an attacker to edit the JSON payload during registration 
 
 **Steps to Reproduce**
 
-1. Register a new account via POST /users/v1/register by adding **admin: true** to the JSON request body
+1. Register a new account via POST /users/v1/register by adding **admin: true** to the JSON request body.
 
-2. Log in via POST /users/v1/login with the credentials used during registration and capture the JWT from response
+2. Log in via POST /users/v1/login with the credentials used during registration and capture the JWT from the response.
 
 3. Send a GET /me request with the **Authorization: Bearer [TOKEN]** header to verify whether the newly registered account has the **admin: true** field.
 
@@ -348,8 +348,7 @@ Response:
 HTTP/1.1 200 OK
 
 {
-      "message":
-      "Successfully registered. Login to receive an auth token.",
+      "message":"Successfully registered. Login to receive an auth token.",
       "status":"success"
 }
 
@@ -367,6 +366,8 @@ Content-Type: application/json
 }
 
 Response:
+
+HTTP/1.1 200 OK
 
 {
       "auth_token":"[REDACTED]",
