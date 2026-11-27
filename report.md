@@ -418,4 +418,39 @@ Mass assignment allows an attacker to create an account with admin privileges wi
 
 **Description**
 
-The application allows an attacker to read any user's username and email address through the /users/v1/{username} endpoint. The endpoint has no rate limiting, so an attacker can collect every user's username and email address within a couple of minutes. Chaining this vulnerability with the unauthorized password change vulnerability allows an attacker to compromise user accounts and the entire application.
+The application allows an attacker to read any user's username and email address through the /users/v1/{username} endpoint. The endpoint has no rate limiting, so an attacker can collect every user's username and email address within a couple of minutes. Chaining this vulnerability with the unauthorized password change vulnerability (F-06) allows an attacker to compromise user accounts and the entire application.
+
+**Steps to Reproduce**
+
+1. Send a GET /users/v1/{username} request, replacing {username} with any existing username, and verify that the response body, return chosen user's username and email address.
+
+**Evidence**
+
+**1. Sending GET request and verifying the response**
+
+Request:
+
+GET /users/v1/admin HTTP/1.1
+
+Response:
+
+HTTP/1.1 200 OK
+
+{      
+      "username":"admin",
+      "email":"admin@mail.com"
+}
+
+**Impact**
+
+The endpoint returns the chosen account's username and email address without authentication. An attacker can collect every user's data in a couple of minutes because the endpoint has no rate limiting. As a result, the attacker gains a full list of users' usernames and email addresses, which can be used for phishing, credential stuffing, and social engineering attacks. Chaining this vulnerability with the unauthorized password change vulnerability (F-06) can lead to full takeover of user accounts, including the admin account, and potentially full application takeover. From a business perspective, it leads to a complete loss of data confidentiality and integrity. It can also result in compliance violations if user data is subject to protection (e.g., GDPR). 
+
+**Remediation**
+
+1. Require authentication on all endpoints that contain user data, not a single endpoint should return any data without a valid token.
+
+2. Implement object-level authorization, verify that an authorized user has access to the requested resource, not only that the token is valid.
+
+3. Limit returned data to the minimum necessary, do not return fields containing email addresses, usernames, or passwords unless they are required in the specific context (principle of least exposure).
+
+4. Implement rate limiting on endpoints that contain user data to limit mass data harvesting.
