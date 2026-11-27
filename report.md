@@ -36,7 +36,7 @@ During the assessment, several critical and medium-risk issues were identified:
 
 * Mass assignment (admin: true) allowing creation of an account with admin privileges | **Critical**
 
-* **/users/v1/{username}** endpoint returns user data in plaintext without authentication | **Critical**
+* **/users/v1/{username}** endpoint returns user data in plaintext without authentication and rate limiting | **Critical**
 
 * **/users/v1** retrieves all users email address and username | **Critical**
 
@@ -407,3 +407,15 @@ Mass assignment allows an attacker to create an account with admin privileges wi
 2. Map the request body explicitly to internal properties instead of binding the raw request body to the model.
 
 3. Grant admin privileges only through a dedicated, authorized endpoint - never during registration or profile editing.
+
+## F-03: Endpoint returns user data in plaintext without authentication
+
+**Severity:** Critical
+
+**Endpoint/Component:** GET /users/v1/{username}
+
+**OWASP Reference:** API3:2023 - Broken Object Property Level Authorization
+
+**Description**
+
+The application allows an attacker to read any user's username and email address through the /users/v1/{username} endpoint. The endpoint has no rate limiting, so an attacker can collect every user's username and email address within a couple of minutes. Chaining this vulnerability with the unauthorized password change vulnerability allows an attacker to compromise user accounts and the entire application.
