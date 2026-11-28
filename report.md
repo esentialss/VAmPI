@@ -462,13 +462,13 @@ The endpoint returns the chosen account's username and email address without aut
 
 **Endpoint/Component:** GET /users/v1/{username}
 
-**OWASP Reference:** A03:2021 - Injection
+**OWASP Reference:** API8:2023 - Security Misconfiguration
 
 **Description**
 
-The application is vulnerable to SQL injection in the **username** parameter of the /users/v1/{username} endpoint. An attacker can inject malicious SQL query, which allows reading all tables and data from the database. This leads to a full database dump, including usernames, email addresses, and other sensitive data. The lack of parameterized queries and input validation enables this attack. 
+The application is vulnerable to SQL injection in the **username** parameter of the /users/v1/{username} endpoint. An attacker can inject a malicious SQL query, which allows reading all tables and data from the database. This leads to a full database dump, including usernames, email addresses, and other sensitive data. The lack of parameterized queries and input validation enables this attack. 
 
-**Steps to reproduce**
+**Steps to Reproduce**
 
 1. Send a GET /users/v1/{username}' request to confirm a SQL injection.
 
