@@ -456,7 +456,7 @@ The endpoint returns the chosen account's username and email address without aut
 4. Implement rate limiting on endpoints that contain user data to limit mass data harvesting.
 
 
-F-04: Full database dump through SQL injection
+## F-04: Full database dump through SQL injection
 
 **Severity:** Critical
 
@@ -466,19 +466,19 @@ F-04: Full database dump through SQL injection
 
 **Description**
 
-The application is vulnerable to SQL injection in the endpoint /users/v1/{username} **username** parameter. An attacker can inject malicious SQL query, which allows to read all of the tables and data from database. This leads to full database dump, including usernames, email addresses, and other sensitive data. No parametrization of quieres and input data validation allows to do this attack.
+The application is vulnerable to SQL injection in the **username** parameter of the /users/v1/{username} endpoint. An attacker can inject malicious SQL query, which allows reading all tables and data from the database. This leads to a full database dump, including usernames, email addresses, and other sensitive data. The lack of parameterized queries and input validation enables this attack. 
 
 **Steps to reproduce**
 
-1. Send a GET /users/v1/{username}' request, to confirm a SQL injection.
+1. Send a GET /users/v1/{username}' request to confirm a SQL injection.
 
-2. Use sqlmap to automate tables dump: sqlmap -u "http://127.0.0.1:5000/users/v1/test" --tables --batch
+2. Use sqlmap to automate the tables dump: sqlmap -u "http://127.0.0.1:5000/users/v1/test" --tables --batch
 
-3. Verify that, results contain all database data including, books and users tables.
+3. Verify that the results contain all database data, including the books and users tables.
 
 **Evidence**
 
-**1. Sending test request containing SQL injection**
+**1. Sending a test request containing SQL injection**
 
 Request:
 
@@ -486,7 +486,7 @@ GET /users/v1/testtest' HTTP/1.1
 
 Response:
 
-HTTP/1.1 500 INTERNAL SERVER ERROR
+HTTP/1.1 500 Internal Server Error
 
 **2. Retrieving data using sqlmap**
 
@@ -499,3 +499,17 @@ Command: sqlmap -u "http://127.0.0.1:5000/users/v1/testtest" --tables --batch
 |  books  |
 
 |  users  |
+
+**Impact**
+
+SQL injection allows the attacker to read all database data, including usernames, book secrets, and other sensitive data. It leads to a complete loss of data confidentiality and integrity. It can also enable privilege escalation and account takeover, including the administrative account. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
+
+**Remediation**
+
+1. Replace string-concatenated queries with parameterized statements (prepared statements) to prevent SQL injection.
+ 
+2. Validate and sanitize input data on username parameter - accept only allowed characters.
+
+3. Implement the principle of least privilege for the database account by the application
+
+4. Implement a WAF or SQL injection detection rules at the application level.
