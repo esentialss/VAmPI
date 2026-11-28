@@ -414,7 +414,7 @@ Mass assignment allows an attacker to create an account with admin privileges wi
 
 **Endpoint/Component:** GET /users/v1/{username}
 
-**OWASP Reference:** API3:2023 - Broken Object Property Level Authorization
+**OWASP Reference:** API1:2023 - Broken Object Level Authorization
 
 **Description**
 
