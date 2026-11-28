@@ -38,7 +38,7 @@ During the assessment, several critical and medium-risk issues were identified:
 
 * **/users/v1/{username}** endpoint returns user data in plaintext without authentication and rate limiting | **Critical**
 
-* **/users/v1** retrieves all users email address and username | **Critical**
+* **/users/v1** retrieves all users' email addresses and usernames | **Critical**
 
 * Full DB dump using SQL injection through /users/v1/{username} endpoint | **Critical**
 
@@ -84,9 +84,9 @@ The assessment was limited to VAmPI, a vulnerable training application.
 
 | Attribute | Details |
 |---|---|
-Target | VAmPI
-Target IP | 127.0.0.1:5000
-Assessment environment | Authorized vulnerable training application
+|Target | VAmPI|
+|Target IP | 127.0.0.1:5000|
+|Assessment environment | Authorized vulnerable training application|
 
 **Exposed endpoints:**
 
@@ -130,7 +130,7 @@ The assessment followed a structured API penetration testing workflow consisting
 
 1. **Reconnaissance:** Identification of exposed endpoints
 
-2. **Enumeration:** Discover exposed endpoints, HTTP methods, authentication, and authorization controls
+2. **Enumeration:** Discovery of exposed endpoints, HTTP methods, authentication, and authorization controls
 
 3. **Exploitation:** Identification of possible vulnerabilities and exploiting them
 
@@ -150,11 +150,11 @@ The assessment followed a structured API penetration testing workflow consisting
 
 ## 4.1 Creating database
 
-Before discovering and enumerating exposed endpoints, I visited http://127.0.0.1:5000/createdb so application could create data for testing.
+Before discovering and enumerating exposed endpoints, I visited http://127.0.0.1:5000/createdb so the application could create data for testing.
 
 ## 4.2 Endpoint Enumeration
 
-To enumerate exposed endpoints I visited Swagger UI under http://127.0.0.1:5000/ui/ link, after visiting, I could successfully enumerate exposed endpoints, HTTP methods, authentication, and authorization controls.
+To enumerate exposed endpoints, I visited the Swagger UI at http://127.0.0.1:5000/ui/ link. After visiting it, I successfully enumerated the exposed endpoints, HTTP methods, authentication, and authorization controls.
 
 **Results:**
 
@@ -171,8 +171,8 @@ To enumerate exposed endpoints I visited Swagger UI under http://127.0.0.1:5000/
 /users/v1/register | POST | No | No | Register new user
 /users/v1/{username} | DELETE | Yes | Yes | Deletes user by username (Only Admins)
 /users/v1/{username} | GET | No | No | Retrieves user by username
-/users/v1/{username}/email | PUT | Yes | No | Update users email
-/users/v1/{username}/password | PUT | Yes | No | Update users password
+/users/v1/{username}/email | PUT | Yes | No | Update user's email
+/users/v1/{username}/password | PUT | Yes | No | Update user's password
 
 **Note:** "Yes" in "Authentication Required" means a valid JWT is required. It does not mean object-level authorization is enforced. For example, *PUT /users/v1/{username}/password* requires authentication but does not verify that the authenticated user owns the target account - see finding "Unauthorized password change".
 
@@ -200,7 +200,7 @@ Not vulnerable endpoints list:
 
 **Description**
 
-The application signs JWTs with a weak, guessable secret. An attacker who obtains a valid token can crack the signing key and forge a new token with arbitrary claims. By changing the **sub** claim to **admin**, the attacker gains administrative access. By setting **exp** to a far-future timestamp, the attacker can extend the token's lifetime beyond its intended expiration.
+The application signs JWTs with a weak, guessable secret. An attacker who obtains a valid token can crack the signing key and forge a new token with arbitrary claims. By changing the **sub** claim to **"admin"**, the attacker gains administrative access. By setting **exp** to a far-future timestamp, the attacker can extend the token's lifetime beyond its intended expiration.
 
 **Steps to Reproduce**
 
@@ -236,11 +236,11 @@ The application signs JWTs with a weak, guessable secret. An attacker who obtain
 
    Authorization: Bearer [REDACTED]
 
-6. Verify success: the API returns 200 OK and the "admin": field equals true, confirming admin-level access.
+6. Verify success: the API returns 200 OK and the "admin" field equals true, confirming admin-level access.
 
 **Evidence**
 
-#### 1. Log in and capturing the JWT token
+#### 1. Logging and capturing the JWT token
 
 Request:
 
@@ -294,7 +294,7 @@ HTTP/1.1 200 OK
 
 **Impact**
 
-A weak JWT secret allows an attacker to brute-force the signing key and forge tokens with arbitrary privileges. In practice, it means full application takeover. An attacker can impersonate any user, including an administrator, and gain access to all administrative functions. From a business perspective, it leads to the loss of data confidentiality and integrity -- an attacker can read, modify, and delete other users' data. It can also result in compliance violations if user data is subject to protection (e.g., GDPR). 
+A weak JWT secret allows an attacker to brute-force the signing key and forge tokens with arbitrary privileges. In practice, it means full application takeover. An attacker can impersonate any user, including an administrator, and gain access to all administrative functions. From a business perspective, it leads to the loss of data confidentiality and integrity - an attacker can read, modify, and delete other users' data. It can also result in compliance violations if user data is subject to protection (e.g., GDPR). 
 
 **Remediation**
 
@@ -312,11 +312,11 @@ A weak JWT secret allows an attacker to brute-force the signing key and forge to
 
 **Endpoint/Component:** POST /users/v1/register
 
-**OWASP Reference**: API3:2023 - Broken Object Property Level Authorization
+**OWASP Reference:** API3:2023 - Broken Object Property Level Authorization
 
 **Description**
 
-The application allows an attacker to edit the JSON payload during registration without a server-side check to verify whether the user has permission to edit or add payload fields. By adding **admin: true** during registration, an attacker can create an account with admin privileges. This occurs because the server binds all fields from the request body directly to the user object, without an allowlist of accepted fields.
+The application allows an attacker to edit the JSON payload during registration without a server-side check verifying whether the user has permission to modify or add payload fields. By adding **admin: true** during registration, an attacker can create an account with admin privileges. This occurs because the server binds all fields from the request body directly to the user object, without an allowlist of accepted fields.
 
 **Steps to Reproduce**
 
@@ -352,7 +352,7 @@ HTTP/1.1 200 OK
       "status":"success"
 }
 
-**2. Log in and capturing the JWT token**
+**2. Logging and capturing the JWT token**
 
 Request:
 
@@ -398,7 +398,7 @@ HTTP/1.1 200 OK
 
 **Impact**
 
-Mass assignment allows an attacker to create an account with admin privileges without any prior authorization. In practice, it means full application takeover - the attacker gains access to all administrative functions, the attacker can also read and modify other users' data and delete accounts. From a business point of view, it leads to a complete loss of confidentiality, integrity, and availability.
+Mass assignment allows an attacker to create an account with admin privileges without any prior authorization. In practice, it means full application takeover - the attacker gains access to all administrative functions and can also read and modify other users' data and delete accounts. From a business point of view, it leads to a complete loss of confidentiality, integrity, and availability.
 
 **Remediation**
 
@@ -422,7 +422,7 @@ The application allows an attacker to read any user's username and email address
 
 **Steps to Reproduce**
 
-1. Send a GET /users/v1/{username} request, replacing {username} with any existing username, and verify that the response body, return chosen user's username and email address.
+1. Send a GET /users/v1/{username} request, replacing {username} with any existing username, and verify that the response body contains the chosen user's username and email address.
 
 **Evidence**
 
@@ -443,14 +443,59 @@ HTTP/1.1 200 OK
 
 **Impact**
 
-The endpoint returns the chosen account's username and email address without authentication. An attacker can collect every user's data in a couple of minutes because the endpoint has no rate limiting. As a result, the attacker gains a full list of users' usernames and email addresses, which can be used for phishing, credential stuffing, and social engineering attacks. Chaining this vulnerability with the unauthorized password change vulnerability (F-06) can lead to full takeover of user accounts, including the admin account, and potentially full application takeover. From a business perspective, it leads to a complete loss of data confidentiality and integrity. It can also result in compliance violations if user data is subject to protection (e.g., GDPR). 
+The endpoint returns the chosen account's username and email address without authentication. An attacker can collect every user's data in a couple of minutes because the endpoint has no rate limiting. As a result, the attacker gains a full list of users' usernames and email addresses, which can be used for phishing, credential stuffing, and social engineering attacks. Chaining this vulnerability with the unauthorized password change vulnerability (F-06) can lead to full takeover of user accounts, including the admin account, and potentially the entire application. From a business perspective, it leads to a complete loss of data confidentiality and integrity. It can also result in compliance violations if user data is subject to protection (e.g., GDPR). 
 
 **Remediation**
 
-1. Require authentication on all endpoints that contain user data, not a single endpoint should return any data without a valid token.
+1. Require authentication on all endpoints that contain user data; no single endpoint should return any data without a valid token.
 
 2. Implement object-level authorization, verify that an authorized user has access to the requested resource, not only that the token is valid.
 
 3. Limit returned data to the minimum necessary, do not return fields containing email addresses, usernames, or passwords unless they are required in the specific context (principle of least exposure).
 
 4. Implement rate limiting on endpoints that contain user data to limit mass data harvesting.
+
+
+F-04: Full database dump through SQL injection
+
+**Severity:** Critical
+
+**Endpoint/Component:** GET /users/v1/{username}
+
+**OWASP Reference:** A03:2021 - Injection
+
+**Description**
+
+The application is vulnerable to SQL injection in the endpoint /users/v1/{username} **username** parameter. An attacker can inject malicious SQL query, which allows to read all of the tables and data from database. This leads to full database dump, including usernames, email addresses, and other sensitive data. No parametrization of quieres and input data validation allows to do this attack.
+
+**Steps to reproduce**
+
+1. Send a GET /users/v1/{username}' request, to confirm a SQL injection.
+
+2. Use sqlmap to automate tables dump: sqlmap -u "http://127.0.0.1:5000/users/v1/test" --tables --batch
+
+3. Verify that, results contain all database data including, books and users tables.
+
+**Evidence**
+
+**1. Sending test request containing SQL injection**
+
+Request:
+
+GET /users/v1/testtest' HTTP/1.1
+
+Response:
+
+HTTP/1.1 500 INTERNAL SERVER ERROR
+
+**2. Retrieving data using sqlmap**
+
+Command: sqlmap -u "http://127.0.0.1:5000/users/v1/testtest" --tables --batch
+
+**3. Database tables dump**
+
+[2 tables]
+
+|  books  |
+
+|  users  |
