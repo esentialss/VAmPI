@@ -502,7 +502,7 @@ Response:
 
 **Impact**
 
-Endpoint returns all users' email addresses and usernames without authentication. The attacker can retrieve a list containing every user's sensitive data within a couple of minutes, because the endpoint does not have rate limiting. Harvested data can be used in the phishing campaign, credential stuffing, and social engineering attack. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
+Endpoint returns all users' email addresses and usernames without authentication. The attacker can retrieve a list containing every user's sensitive data within a couple of minutes, because the endpoint does not have rate limiting. Harvested data can be used in the phishing campaign, credential stuffing, and social engineering attacks. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
 
 **Remediation**
 
