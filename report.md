@@ -455,8 +455,58 @@ The endpoint returns the chosen account's username and email address without aut
 
 4. Implement rate limiting on endpoints that contain user data to limit mass data harvesting.
 
+## F-04: Endpoint returns email addresses and usernames without authentication 
 
-## F-04: Full database dump through SQL injection
+**Severity:** Critical
+
+**Endpoint/Component:** GET /users/v1
+
+**OWASP Reference:** API8:2023 Security Misconfiguration
+
+**Description**
+
+The application allows the attacker to read users' email addresses and usernames through the /users/v1 endpoint. Endpoint do not requier authentication, so an attacker can retrieve list of every user's sensitive data within a couple of minutes. The lack of rate limiting at the endpoint allows to mass data harvesting.
+
+**Steps to Reproduce**
+
+1. Send a GET /users/v1 request, without a authentication token.
+
+2. Verify that the response, contain users' email addresses and usernames
+
+**Evidence**
+
+**1. Sending a GET request without authentication**
+
+Request:
+
+GET /users/v1 HTTP/1.1
+
+Response:
+
+{
+   "users": [
+      {
+         "email": "mail@mail.com",
+         "username": "name1"
+      },
+      {
+         "email": "mail2@mail.com",
+         "username": "name2"
+      },
+      {
+         "email": "admin@mail.com",
+         "username": "admin"
+      }
+   ]
+}
+
+
+
+
+
+
+
+## F-05: Full database dump through SQL injection
 
 **Severity:** Critical
 
