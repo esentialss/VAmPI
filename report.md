@@ -154,7 +154,7 @@ Before discovering and enumerating exposed endpoints, I visited http://127.0.0.1
 
 ## 4.2 Endpoint Enumeration
 
-To enumerate exposed endpoints, I visited the Swagger UI at http://127.0.0.1:5000/ui/ link. After visiting it, I successfully enumerated the exposed endpoints, HTTP methods, authentication, and authorization controls.
+To enumerate exposed endpoints, I visited the Swagger UI at http://127.0.0.1:5000/ui/. After visiting it, I successfully enumerated the exposed endpoints, HTTP methods, authentication, and authorization controls.
 
 **Results:**
 
@@ -465,13 +465,13 @@ The endpoint returns the chosen account's username and email address without aut
 
 **Description**
 
-The application allows the attacker to read users' email addresses and usernames through the /users/v1 endpoint. Endpoint do not require authentication, so an attacker can retrieve list of every user's sensitive data within a couple of minutes. The lack of rate limiting at the endpoint allows to mass data harvesting.
+The application allows the attacker to read users' email addresses and usernames through the /users/v1 endpoint. The endpoint does not require authentication, so an attacker can retrieve a list of every user's sensitive data within a couple of minutes. The lack of rate limiting at the endpoint enables mass data harvesting.
 
 **Steps to Reproduce**
 
-1. Send a GET /users/v1 request, without a authentication token.
+1. Send a GET /users/v1 request, without an authentication token.
 
-2. Verify that the response, contain users' email addresses and usernames
+2. Verify that the response contains users' email addresses and usernames
 
 **Evidence**
 
@@ -502,17 +502,17 @@ Response:
 
 **Impact**
 
-Endpoint returns all users' email addresses and usernames without authentication. The attacker can retrieve list containing every users' sensitive data within a couple of minutes, because the endpoint do not have rate limiting. Harvested data can be used in the phishing campaing, credential stuffing, and social engeneering attack. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
+Endpoint returns all users' email addresses and usernames without authentication. The attacker can retrieve a list containing every user's sensitive data within a couple of minutes, because the endpoint does not have rate limiting. Harvested data can be used in the phishing campaign, credential stuffing, and social engineering attack. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
 
 **Remediation**
 
-1. Require an authentication on all of the endpoints that contains users' data no a single endpoint should retrieve any data without a valid token.
+1. Require authentication on all endpoints that contain user data; no single endpoint should retrieve any data without a valid token.
 
-2. Implement object-level authorization, verify that authenticated user have access to the requested resource, and not only valid token.
+2. Implement object-level authorization, verify that the authenticated user has access to the requested resource, and not only valid token.
 
-3. Limit returned data to the absolute minimum, do not return fields that contain email addresses, passwords, and usernames, unless they are required (principle of minimum exposure).
+3. Limit returned data to the absolute minimum, do not return fields containing email addresses, passwords, and usernames unless they are required (principle of minimum exposure).
 
-4. Implement rate limiting on endpoints that contains any users' data, to limit mass data harvest.
+4. Implement rate limiting on endpoints that contain any user data, to limit mass data harvesting.
 
 ## F-05: Full database dump through SQL injection
 
@@ -524,7 +524,7 @@ Endpoint returns all users' email addresses and usernames without authentication
 
 **Description**
 
-The application is vulnerable to SQL injection in the **username** parameter of the /users/v1/{username} endpoint. An attacker can inject a malicious SQL query, which allows reading all tables and data from the database. This leads to a full database dump, including usernames, email addresses, and other sensitive data. The lack of parameterized queries and input validation enables this attack. 
+The application is vulnerable to SQL injection in the **username** parameter of the /users/v1/{username} endpoint. An attacker can inject a malicious SQL query, which allows an attacker to read all tables and data from the database. This leads to a full database dump, including usernames, email addresses, and other sensitive data. The lack of parameterized queries and input validation enables this attack. 
 
 **Steps to Reproduce**
 
@@ -566,8 +566,8 @@ SQL injection allows the attacker to read all database data, including usernames
 
 1. Replace string-concatenated queries with parameterized statements (prepared statements) to prevent SQL injection.
  
-2. Validate and sanitize input data on username parameter - accept only allowed characters.
+2. Validate and sanitize input data on the username parameter - accept only allowed characters.
 
-3. Implement the principle of least privilege for the database account by the application
+3. Implement the principle of least privilege for the database account used by the application
 
 4. Implement a WAF or SQL injection detection rules at the application level.
