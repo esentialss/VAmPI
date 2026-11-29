@@ -465,7 +465,7 @@ The endpoint returns the chosen account's username and email address without aut
 
 **Description**
 
-The application allows the attacker to read users' email addresses and usernames through the /users/v1 endpoint. Endpoint do not requier authentication, so an attacker can retrieve list of every user's sensitive data within a couple of minutes. The lack of rate limiting at the endpoint allows to mass data harvesting.
+The application allows the attacker to read users' email addresses and usernames through the /users/v1 endpoint. Endpoint do not require authentication, so an attacker can retrieve list of every user's sensitive data within a couple of minutes. The lack of rate limiting at the endpoint allows to mass data harvesting.
 
 **Steps to Reproduce**
 
@@ -500,11 +500,19 @@ Response:
    ]
 }
 
+**Impact**
 
+Endpoint returns all users' email addresses and usernames without authentication. The attacker can retrieve list containing every users' sensitive data within a couple of minutes, because the endpoint do not have rate limiting. Harvested data can be used in the phishing campaing, credential stuffing, and social engeneering attack. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
 
+**Remediation**
 
+1. Require an authentication on all of the endpoints that contains users' data no a single endpoint should retrieve any data without a valid token.
 
+2. Implement object-level authorization, verify that authenticated user have access to the requested resource, and not only valid token.
 
+3. Limit returned data to the absolute minimum, do not return fields that contain email addresses, passwords, and usernames, unless they are required (principle of minimum exposure).
+
+4. Implement rate limiting on endpoints that contains any users' data, to limit mass data harvest.
 
 ## F-05: Full database dump through SQL injection
 
