@@ -52,7 +52,7 @@ During the assessment, several critical and medium-risk issues were identified:
 
 ## 1.4 Business Impact
 
-An attacker with network access could achieve an account with admin privileges, through JWT bypass or by adding admin: true while registering an account, read every user's data without authentication, dump the entire database through a SQL injection vulnerability or change other users' passwords.
+An attacker with network access could achieve an account with admin privileges through JWT bypass or by adding admin: true while registering an account, read every user's data without authentication, dump the entire database through a SQL injection vulnerability or change other users' passwords.
 
 ## 1.5 Priority Recommendations
 
@@ -471,7 +471,7 @@ The application allows the attacker to read users' email addresses and usernames
 
 1. Send a GET /users/v1 request, without an authentication token.
 
-2. Verify that the response contains users' email addresses and usernames
+2. Verify that the response contains users' email addresses and usernames.
 
 **Evidence**
 
@@ -502,13 +502,13 @@ Response:
 
 **Impact**
 
-Endpoint returns all users' email addresses and usernames without authentication. The attacker can retrieve a list containing every user's sensitive data within a couple of minutes, because the endpoint does not have rate limiting. Harvested data can be used in the phishing campaign, credential stuffing, and social engineering attacks. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
+Endpoint returns all users' email addresses and usernames without authentication. The attacker can retrieve a list containing every user's sensitive data within a couple of minutes, because the endpoint does not have rate limiting. Harvested data can be used in phishing campaigns, credential stuffing, and social engineering attacks. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
 
 **Remediation**
 
 1. Require authentication on all endpoints that contain user data; no single endpoint should retrieve any data without a valid token.
 
-2. Implement object-level authorization, verify that the authenticated user has access to the requested resource, and not only valid token.
+2. Implement object-level authorization, verify that the authenticated user has access to the requested resource, and not only that the token is valid.
 
 3. Limit returned data to the absolute minimum, do not return fields containing email addresses, passwords, and usernames unless they are required (principle of minimum exposure).
 
@@ -568,6 +568,82 @@ SQL injection allows the attacker to read all database data, including usernames
  
 2. Validate and sanitize input data on the username parameter - accept only allowed characters.
 
-3. Implement the principle of least privilege for the database account used by the application
+3. Implement the principle of least privilege for the database account used by the application.
 
 4. Implement a WAF or SQL injection detection rules at the application level.
+
+## F-06: Unauthorized password change
+
+**Severity:** Critical
+
+**Endpoint/Component:** PUT /users/v1/{username}/password
+
+**OWASP Reference:** API1:2023 - Broken Object Level Authorization
+
+**Description**
+
+The application allows the attacker to change any user's password, using the /users/v1/{username}/password endpoint. The endpoint requires authentication, but does not verify if the authenticated user is the owner of the targeted account. An attacker can change the password of any user, including the administrator's, which can lead to full account takeover. The lack of account ownership verification and not requiring the actual password allows performing this attack.
+
+**Steps to Reproduce**
+
+1. Log in as any user and fetch a JWT.
+
+2. Send a PUT /users/v1/{username}/password request with an authentication token, replacing {username} with the targeted account (e.g. admin).
+
+3. Verify that the response contains a 204 NO CONTENT HTTP code, and that the password was successfully changed.
+
+4. Log in to the targeted account using the new password.
+
+**Evidence**
+
+**1. Sending the PUT request changing password**
+
+Request: 
+
+PUT /users/v1/admin/password HTTP/1.1
+Authorization: Bearer [REDACTED]
+Content-Type: application/json
+
+{
+      "password":"[REDACTED]"
+}
+
+Response:
+
+HTTP/1.1 204 NO CONTENT
+
+**2. Logging in with the new password**
+
+Request:
+
+POST /users/v1/login HTTP/1.1
+Content-Type: application/json
+
+{
+      "password":"[REDACTED]",
+      "username":"admin"
+}
+
+Response:
+
+HTTP/1.1 200 OK
+
+{
+      "auth_token":"[REDACTED]",
+      "message":"Successfully logged in.",
+      "status":"success"
+}
+
+**Impact**
+
+Unauthorized password change allows the attacker to take over any chosen user's account, including the administrator's. An attacker does not have to know the actual password - the only requirement is an authentication token. It leads to full user account takeover. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
+
+**Remediation**
+
+1. Require the current password before a password change.
+
+2. Verify that the authenticated user is the owner of the target account (object-level authorization).
+
+3. Limit the password change endpoint to the account owner only - an administrator should not be allowed to change other users' passwords without a dedicated, authorized process.
+
+4. Implement rate limiting on the password change endpoint, to prevent brute-force attacks.
