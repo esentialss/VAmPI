@@ -52,7 +52,7 @@ During the assessment, several critical and medium-risk issues were identified:
 
 ## 1.4 Business Impact
 
-An attacker with network access could achieve an account with admin privileges through JWT bypass or by adding admin: true while registering an account, read every user's data without authentication, dump the entire database through a SQL injection vulnerability or change other users' passwords.
+An attacker with network access could achieve an account with admin privileges through JWT bypass or by adding admin: true while registering an account, read every user's data without authentication, dump the entire database through a SQL injection vulnerability, or change other users' passwords.
 
 ## 1.5 Priority Recommendations
 
@@ -85,7 +85,7 @@ The assessment was limited to VAmPI, a vulnerable training application.
 | Attribute | Details |
 |---|---|
 |Target | VAmPI|
-|Target IP | 127.0.0.1:5000|
+|Target | 127.0.0.1:5000|
 |Assessment environment | Authorized vulnerable training application|
 
 **Exposed endpoints:**
@@ -648,23 +648,23 @@ Unauthorized password change allows the attacker to take over any chosen user's 
 
 4. Implement rate limiting on the password change endpoint, to prevent brute-force attacks.
 
-## F-07: Endpoint users/v1/_debug reveals sensitive data
+## F-07: Endpoint /users/v1/_debug reveals sensitive data
 
 **Severity:** Critical
 
 **Endpoint/Component:** GET /users/v1/_debug
 
-**OWASP Reference:** API8:2023 - Security Misconfiguration / API3:2023 - Broken Object Property Level Authorization 
+**OWASP Reference:** API8:2023 - Security Misconfiguration / API3:2023 - Broken Object Property Level Authorization
 
 **Description**
 
-The application has exposed /users/v1/_debug debug endpoint, which retrieves users email addresses, usernames, passwords, and admin flag. The endpoint shouldn't be available in production environment. Exposing the endpoint allows the attacker to harvest a list of users' sensitive data within a couple of minutes. 
+The application has exposed /users/v1/_debug debug endpoint, which retrieves users' email addresses, usernames, passwords, and admin flags. The endpoint shouldn't be available in production environment. Exposing the endpoint allows the attacker to harvest a list of users' sensitive data within a couple of minutes. 
 
 **Steps to Reproduce**
 
 1. Send a GET /users/v1/_debug request without authentication.
 
-2. Verify that server response contains 200 OK HTTP code; and sensitive data
+2. Verify that the server response contains a 200 OK HTTP code; and sensitive data
 
 **Evidence**
 
