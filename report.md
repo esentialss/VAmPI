@@ -44,7 +44,7 @@ During the assessment, several critical and medium-risk issues were identified:
 
 * Unauthorized password change through /users/v1/{username}/password endpoint which can lead to account takeover | **Critical**
 
-* /_debug endpoint returning every user's data in plaintext without authentication (admin, email, password, username) | **Critical**
+* /users/v1/_debug endpoint returning every user's data in plaintext without authentication (admin, email, password, username) | **Critical**
 
 * User enumeration | **Medium**
 
@@ -66,7 +66,7 @@ An attacker with network access could achieve an account with admin privileges t
 
 5. **Unauthorized password change** - Require the current password and a valid authorization check before any credential change, and bind the action to the authenticated user's own account.
 
-6. **/_debug endpoint exposing plaintext user data** - Remove the debug endpoint from all environments and never return sensitive fields such as passwords in API responses.
+6. **users/v1/_debug endpoint exposing plaintext user data** - Remove the debug endpoint from all environments and never return sensitive fields such as passwords in API responses.
 
 7. **User enumeration** - Return a single generic error message for all authentication failures (e.g., "Invalid credentials") regardless of whether the username exists.
 
@@ -461,7 +461,7 @@ The endpoint returns the chosen account's username and email address without aut
 
 **Endpoint/Component:** GET /users/v1
 
-**OWASP Reference:** API8:2023 Security Misconfiguration
+**OWASP Reference:** API1:2023 - Broken Object Level Authorization
 
 **Description**
 
@@ -647,3 +647,68 @@ Unauthorized password change allows the attacker to take over any chosen user's 
 3. Limit the password change endpoint to the account owner only - an administrator should not be allowed to change other users' passwords without a dedicated, authorized process.
 
 4. Implement rate limiting on the password change endpoint, to prevent brute-force attacks.
+
+## F-07: Endpoint users/v1/_debug reveals sensitive data
+
+**Severity:** Critical
+
+**Endpoint/Component:** GET /users/v1/_debug
+
+**OWASP Reference:** API8:2023 - Security Misconfiguration / API3:2023 - Broken Object Property Level Authorization 
+
+**Description**
+
+The application has exposed /users/v1/_debug debug endpoint, which retrieves users email addresses, usernames, passwords, and admin flag. The endpoint shouldn't be available in production environment. Exposing the endpoint allows the attacker to harvest a list of users' sensitive data within a couple of minutes. 
+
+**Steps to Reproduce**
+
+1. Send a GET /users/v1/_debug request without authentication.
+
+2. Verify that server response contains 200 OK HTTP code; and sensitive data
+
+**Evidence**
+
+**1. Sending a GET /users/v1/_debug request and verifying the response**
+
+Request:
+
+GET /users/v1/_debug HTTP/1.1
+
+Response:
+
+{
+   "users": [
+      {
+         "admin": false,
+         "email": "mail1@mail.com",
+         "password": "[REDACTED]",
+         "username": "name1"
+      },
+      {
+         "admin": false,
+         "email": "mail2@mail.com",
+         "password": "[REDACTED]",
+         "username": "name2"
+      },
+      {
+         "admin": true,
+         "email": "admin@mail.com",
+         "password": "[REDACTED]",
+         "username": "admin"
+      }
+   ]
+}
+
+**Impact**
+
+Exposing users' sensitive data through the /users/v1/_debug endpoint allows the attacker to harvest users' data list containing usernames, email addresses, passwords, and admin flag. Harvested data can be used in phishing campaigns, credential stuffing, and social engineering attacks. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
+
+**Remediation**
+
+1. Do not expose the /users/v1/_debug endpoint.
+
+2. If the debug endpoint is necessary in development, limit the access only to authorized administrative accounts, and only from trusted IP addresses.
+
+3. Make sure that no sensitive data (e.g. passwords, email addresses and usernames) is returned through any debug/diagnostic endpoints.
+
+4. Perform a lookup through every available similar debug/diagnostic endpoints.
