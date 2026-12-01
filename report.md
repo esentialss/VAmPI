@@ -66,7 +66,7 @@ An attacker with network access could achieve an account with admin privileges t
 
 5. **Unauthorized password change** - Require the current password and a valid authorization check before any credential change, and bind the action to the authenticated user's own account.
 
-6. **users/v1/_debug endpoint exposing plaintext user data** - Remove the debug endpoint from all environments and never return sensitive fields such as passwords in API responses.
+6. **/users/v1/_debug endpoint exposing plaintext user data** - Remove the debug endpoint from all environments and never return sensitive fields such as passwords in API responses.
 
 7. **User enumeration** - Return a single generic error message for all authentication failures (e.g., "Invalid credentials") regardless of whether the username exists.
 
@@ -664,7 +664,7 @@ The application has exposed /users/v1/_debug debug endpoint, which retrieves use
 
 1. Send a GET /users/v1/_debug request without authentication.
 
-2. Verify that the server response contains a 200 OK HTTP code; and sensitive data
+2. Verify that the server response contains a 200 OK HTTP code and sensitive data.
 
 **Evidence**
 
@@ -701,7 +701,7 @@ Response:
 
 **Impact**
 
-Exposing users' sensitive data through the /users/v1/_debug endpoint allows the attacker to harvest users' data list containing usernames, email addresses, passwords, and admin flag. Harvested data can be used in phishing campaigns, credential stuffing, and social engineering attacks. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
+Exposing users' sensitive data through the /users/v1/_debug endpoint allows the attacker to harvest users' data list containing usernames, email addresses, passwords, and admin flags. Harvested data can be used in phishing campaigns, credential stuffing, and social engineering attacks. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
 
 **Remediation**
 
@@ -711,4 +711,4 @@ Exposing users' sensitive data through the /users/v1/_debug endpoint allows the 
 
 3. Make sure that no sensitive data (e.g. passwords, email addresses and usernames) is returned through any debug/diagnostic endpoints.
 
-4. Perform a lookup through every available similar debug/diagnostic endpoints.
+4. Perform a review of every available similar debug/diagnostic endpoint.
