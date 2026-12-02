@@ -712,3 +712,89 @@ Exposing users' sensitive data through the /users/v1/_debug endpoint allows the 
 3. Make sure that no sensitive data (e.g. passwords, email addresses and usernames) is returned through any debug/diagnostic endpoints.
 
 4. Perform a review of every available similar debug/diagnostic endpoint.
+
+## F-08: User enumeration
+
+**Severity:** Medium
+
+**Endpoint/Component:** POST /users/v1/register | POST /users/v1/login
+
+**OWASP Reference:** API2:2023 - Broken Authentication
+
+**Description**
+
+The application reveals, if a given user already exists in the system, because of different login and register endpoint answers. Registering or login in with already exists username, return the "Password is not correct for the given username, Username does not exist. Please Log in" answers. The attacker can check the list of already existing users without authentication or authorization. 
+
+**Steps to Reproduce**
+
+1. Send a POST /users/v1/register request with a username that exists (e.g. admin), and any data in password and email field.
+
+2. Verify that the server returns "User already exists. Please Log in." message.
+
+3. Send a POST /users/v1/login request with a existing username, and invalid password.
+
+4. Verify that the server returns "Password is not correct for the given username" message.
+
+**Steps to Reproduce**
+
+**1. Registering an account with already existing username**
+
+Request:
+
+POST /users/v1/register HTTP/1.1
+
+Content-Type: application/json
+
+{
+   "email":"admin@mail.com",
+   "password":"[REDACTED]",
+   "username":"admin"
+}
+
+Respone:
+
+HTTP/1.1 200 OK
+
+{
+   "status":"fail",
+   "message":"User already exists. Please Log in."
+}
+
+
+**2. Logging in with valid a username and invalid password**
+
+Request:
+
+POST /users/v1/login HTTP/1.1
+
+Content-Type: application/json
+
+{
+   "password":"InvalidPassword123",
+   "username":"admin"
+}
+
+Response:
+
+HTTP/1.1 200 OK
+
+{
+   "status":"fail",
+   "message":"Password is not correct for the given username."
+}
+
+**Impact**
+
+User enumeration allows the attacker to determine, which accounts exists in the system, without authentication, authorization, and rate limiting. Harvested list of usernames helps preparing the phishing attacks, credential stuffing, and brute-forcing, and chaining User enumeration vulnerability with unauthorized password change vulnerability (F-06) help a lot with the accounts takeover. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
+
+**Remediation**
+
+1. Return only one, the same answer to all of the failed login and registering requests (e.g. "Invalid Credentials" or "Unable to process the request"), even if te username exists or no.
+
+2. Use the same HTTP code and similar answer time in two cases, so the difference will not be revealed through status, HTTP code, and delay.
+
+3. Implement rate limiting on endpoints that contains login and register function (for IP address and account), to limit mass enumeration.
+
+4. Consider implementing a email address verification after registration instead of informing that an account already exists in the response.
+
+5. Monitor and alert untypical activity (e.g. mass login/register requests from one source).
