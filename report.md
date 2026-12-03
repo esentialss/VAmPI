@@ -40,11 +40,11 @@ During the assessment, several critical and medium-risk issues were identified:
 
 * **/users/v1** retrieves all users' email addresses and usernames | **Critical**
 
-* Full DB dump using SQL injection through /users/v1/{username} endpoint | **Critical**
+* Full DB dump using SQL injection through the /users/v1/{username} endpoint | **Critical**
 
 * Unauthorized password change through /users/v1/{username}/password endpoint which can lead to account takeover | **Critical**
 
-* /users/v1/_debug endpoint returning every user's data in plaintext without authentication (admin, email, password, username) | **Critical**
+* The /users/v1/_debug endpoint returning every user's data in plaintext without authentication (admin, email, password, username) | **Critical**
 
 * User enumeration | **Medium**
 
@@ -60,7 +60,7 @@ An attacker with network access could achieve an account with admin privileges t
 
 2. **Mass assignment (admin: true)** - Implement an allowlist of accepted fields on registration and profile update endpoints, so privilege fields such as **admin: true** are rejected and only assignable via a dedicated admin endpoint.
 
-3. **Unauthenticated access to user data** - Enforce authentication and object-level authorization on every endpoint that returns user data, and verify that the requested resource belongs to the authenticated user. 
+3. **Unauthenticated access to user data** - Enforce authentication and object-level authorization on every endpoint that returns user data, and verify that the requested resource belongs to the authenticated user.
 
 4. **Full DB dump via SQL injection** - Replace string-concatenated queries with parameterized statements and validate input on the **username** parameter.
 
@@ -164,11 +164,11 @@ To enumerate exposed endpoints, I visited the Swagger UI at http://127.0.0.1:500
 /books/v1 | POST | Yes | No | Adds a new book
 /books/v1/{book_title} | GET | Yes | No | Retrieves book by title along with secret
 /createdb | GET | No | No | Creates and populates the database with dummy data
-/me | GET | Yes | No | Retrieves currently logged-in user
+/me | GET | Yes | No | Retrieves the currently logged-in user
 /users/v1 | GET | No | No | Retrieves all users
 /users/v1/_debug | GET | No | No | Retrieves all details for all users
 /users/v1/login | POST | No | No | Logs in to VAmPI
-/users/v1/register | POST | No | No | Registers new user
+/users/v1/register | POST | No | No | Registers a new user
 /users/v1/{username} | DELETE | Yes | Yes | Deletes user by username (Only Admins)
 /users/v1/{username} | GET | No | No | Retrieves user by username
 /users/v1/{username}/email | PUT | Yes | No | Updates user's email
@@ -178,7 +178,7 @@ To enumerate exposed endpoints, I visited the Swagger UI at http://127.0.0.1:500
 
 # 5. Tested but Not Vulnerable
 
-List of endpoints that where not vulnerable:
+List of endpoints that were not vulnerable:
 
 * **/me** - Tested for IDOR/BOLA, returns only the authenticated user's data. No finding.
 
@@ -451,7 +451,7 @@ The endpoint returns the chosen account's username and email address without aut
 
 2. Implement object-level authorization, verify that an authorized user has access to the requested resource, not only that the token is valid.
 
-3. Limit returned data to the minimum necessary, do not return fields containing email addresses, usernames, or passwords unless they are required in the specific context (principle of minimum exposure).
+3. Limit returned data to the minimum necessary, do not return fields containing email addresses, usernames, or passwords unless they are required in the specific context (principle of least exposure).
 
 4. Implement rate limiting on endpoints that contain user data to limit mass data harvesting.
 
@@ -723,7 +723,7 @@ Exposing users' sensitive data through the /users/v1/_debug endpoint allows the 
 
 **Description**
 
-The application reveals whether a given user exists in the system through different responses from the login and registration endpoints. Registering or logging in with an existing username and an inalid password returns different messages ("User already exists. Please Log in." on registration, "Password is not correct for the given username." on login). The attacker can enumerate existing users without authentication or authorization. 
+The application reveals whether a given user exists in the system through different responses from the login and registration endpoints. Registering or logging in with an existing username and an invalid password returns different messages ("User already exists. Please Log in." on registration, "Password is not correct for the given username." on login). The attacker can enumerate existing users without authentication or authorization. 
 
 **Steps to Reproduce**
 
