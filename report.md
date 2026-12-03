@@ -122,7 +122,7 @@ The primary objectives were to:
 
 * Investigate vulnerable endpoints and recover potentially exposed credentials or logic flaws
 
-* Demonstrate the impact of the identified weaknesses using proof of compromise evidence.
+* Demonstrate the impact of the identified weaknesses using evidence of compromise.
 
 # 3. Methodology
 
@@ -161,30 +161,30 @@ To enumerate exposed endpoints, I visited the Swagger UI at http://127.0.0.1:500
 | Endpoint | HTTP Method | Authentication Required | Requires Admin Privileges | Function |
 |---|---|---|---|---|
 /books/v1 | GET | No | No | Retrieves all books
-/books/v1 | POST | Yes | No | Add new book
+/books/v1 | POST | Yes | No | Adds a new book
 /books/v1/{book_title} | GET | Yes | No | Retrieves book by title along with secret
 /createdb | GET | No | No | Creates and populates the database with dummy data
-/me | GET | Yes | No | Retrieves currently logged in user
+/me | GET | Yes | No | Retrieves currently logged-in user
 /users/v1 | GET | No | No | Retrieves all users
 /users/v1/_debug | GET | No | No | Retrieves all details for all users
-/users/v1/login | POST | No | No | Login to VAmPI
-/users/v1/register | POST | No | No | Register new user
+/users/v1/login | POST | No | No | Logs in to VAmPI
+/users/v1/register | POST | No | No | Registers new user
 /users/v1/{username} | DELETE | Yes | Yes | Deletes user by username (Only Admins)
 /users/v1/{username} | GET | No | No | Retrieves user by username
-/users/v1/{username}/email | PUT | Yes | No | Update user's email
-/users/v1/{username}/password | PUT | Yes | No | Update user's password
+/users/v1/{username}/email | PUT | Yes | No | Updates user's email
+/users/v1/{username}/password | PUT | Yes | No | Updates user's password
 
 **Note:** "Yes" in "Authentication Required" means a valid JWT is required. It does not mean object-level authorization is enforced. For example, *PUT /users/v1/{username}/password* requires authentication but does not verify that the authenticated user owns the target account - see finding "Unauthorized password change".
 
 # 5. Tested but Not Vulnerable
 
-Not vulnerable endpoints list:
+List of endpoints that where not vulnerable:
 
 * **/me** - Tested for IDOR/BOLA, returns only the authenticated user's data. No finding.
 
 * **/createdb** - Setup endpoint, not part of the attack surface. Listed for completeness.
 
-* **/users/v1/{username}/email** - Tested for unauthorized email change, the endpoint correctly enforces object level authorization. No finding.
+* **/users/v1/{username}/email** - Tested for unauthorized email change, the endpoint correctly enforces object-level authorization. No finding.
 
 * **/books/v1/{book_title}** - Tested for BOLA on the *secret* field, the endpoint correctly returns only the authenticated user's secret. No finding.
 
@@ -196,7 +196,7 @@ Not vulnerable endpoints list:
 
 **Endpoint/Component:** POST /users/v1/login
 
-**OWASP Reference:** API2:2023 Broken Authentication
+**OWASP Reference:** API2:2023 - Broken Authentication
 
 **Description**
 
@@ -451,7 +451,7 @@ The endpoint returns the chosen account's username and email address without aut
 
 2. Implement object-level authorization, verify that an authorized user has access to the requested resource, not only that the token is valid.
 
-3. Limit returned data to the minimum necessary, do not return fields containing email addresses, usernames, or passwords unless they are required in the specific context (principle of least exposure).
+3. Limit returned data to the minimum necessary, do not return fields containing email addresses, usernames, or passwords unless they are required in the specific context (principle of minimum exposure).
 
 4. Implement rate limiting on endpoints that contain user data to limit mass data harvesting.
 
@@ -469,7 +469,7 @@ The application allows the attacker to read users' email addresses and usernames
 
 **Steps to Reproduce**
 
-1. Send a GET /users/v1 request, without an authentication token.
+1. Send a GET /users/v1 request without an authentication token.
 
 2. Verify that the response contains users' email addresses and usernames.
 
@@ -502,17 +502,17 @@ Response:
 
 **Impact**
 
-Endpoint returns all users' email addresses and usernames without authentication. The attacker can retrieve a list containing every user's sensitive data within a couple of minutes, because the endpoint does not have rate limiting. Harvested data can be used in phishing campaigns, credential stuffing, and social engineering attacks. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
+The endpoint returns all users' email addresses and usernames without authentication. The attacker can retrieve a list containing every user's sensitive data within a couple of minutes, because the endpoint does not have rate limiting. Harvested data can be used in phishing campaigns, credential stuffing, and social engineering attacks. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
 
 **Remediation**
 
-1. Require authentication on all endpoints that contain user data; no single endpoint should retrieve any data without a valid token.
+1. Require authentication on all endpoints that contain user data; no single endpoint should return any data without a valid token.
 
 2. Implement object-level authorization, verify that the authenticated user has access to the requested resource, and not only that the token is valid.
 
 3. Limit returned data to the absolute minimum, do not return fields containing email addresses, passwords, and usernames unless they are required (principle of minimum exposure).
 
-4. Implement rate limiting on endpoints that contain any user data, to limit mass data harvesting.
+4. Implement rate limiting on endpoints that contain any user data to limit mass data harvesting.
 
 ## F-05: Full database dump through SQL injection
 
@@ -530,7 +530,7 @@ The application is vulnerable to SQL injection in the **username** parameter of 
 
 1. Send a GET /users/v1/{username}' request to confirm a SQL injection.
 
-2. Use sqlmap to automate the tables dump: sqlmap -u "http://127.0.0.1:5000/users/v1/test" --tables --batch
+2. Use sqlmap to automate the tables dump: sqlmap -u "http://127.0.0.1:5000/users/v1/testtest" --tables --batch
 
 3. Verify that the results contain all database data, including the books and users tables.
 
@@ -570,7 +570,7 @@ SQL injection allows the attacker to read all database data, including usernames
 
 3. Implement the principle of least privilege for the database account used by the application.
 
-4. Implement a WAF or SQL injection detection rules at the application level.
+4. Implement a WAF or add SQL injection detection rules at the application level.
 
 ## F-06: Unauthorized password change
 
@@ -582,7 +582,7 @@ SQL injection allows the attacker to read all database data, including usernames
 
 **Description**
 
-The application allows the attacker to change any user's password, using the /users/v1/{username}/password endpoint. The endpoint requires authentication, but does not verify if the authenticated user is the owner of the targeted account. An attacker can change the password of any user, including the administrator's, which can lead to full account takeover. The lack of account ownership verification and not requiring the actual password allows performing this attack.
+The application allows the attacker to change any user's password, using the /users/v1/{username}/password endpoint. The endpoint requires authentication, but does not verify if the authenticated user is the owner of the targeted account. An attacker can change the password of any user, including the administrator's, which can lead to full account takeover. The absence of ownership verification and of a requirement to provide the current password enables this attack.
 
 **Steps to Reproduce**
 
@@ -646,7 +646,7 @@ Unauthorized password change allows the attacker to take over any chosen user's 
 
 3. Limit the password change endpoint to the account owner only - an administrator should not be allowed to change other users' passwords without a dedicated, authorized process.
 
-4. Implement rate limiting on the password change endpoint, to prevent brute-force attacks.
+4. Implement rate limiting on the password change endpoint to prevent brute-force attacks.
 
 ## F-07: Endpoint /users/v1/_debug reveals sensitive data
 
@@ -658,7 +658,7 @@ Unauthorized password change allows the attacker to take over any chosen user's 
 
 **Description**
 
-The application has exposed the /users/v1/_debug debug endpoint, which retrieves users' email addresses, usernames, passwords, and admin flags. The endpoint shouldn't be available in the production environment. Exposing the endpoint allows the attacker to harvest a list of users' sensitive data within a couple of minutes. 
+The application has exposed the /users/v1/_debug debug endpoint, which retrieves users' email addresses, usernames, passwords, and admin flags. The endpoint should not be available in the production environment. Exposing the endpoint allows the attacker to harvest a list of users' sensitive data within a couple of minutes. 
 
 **Steps to Reproduce**
 
@@ -707,9 +707,9 @@ Exposing users' sensitive data through the /users/v1/_debug endpoint allows the 
 
 1. Do not expose the /users/v1/_debug endpoint.
 
-2. If the debug endpoint is necessary in development, limit the access only to authorized administrative accounts, and only from trusted IP addresses.
+2. If the debug endpoint is necessary in development, limit access only to authorized administrative accounts and only from trusted IP addresses.
 
-3. Make sure that no sensitive data (e.g. passwords, email addresses and usernames) is returned through any debug/diagnostic endpoints.
+3. Make sure that no sensitive data (e.g. passwords, email addresses, and usernames) is returned through any debug/diagnostic endpoints.
 
 4. Perform a review of every available similar debug/diagnostic endpoint.
 
@@ -723,21 +723,21 @@ Exposing users' sensitive data through the /users/v1/_debug endpoint allows the 
 
 **Description**
 
-The application reveals whether a given user exists in the system through different responses from the login and registration endpoints. Registering or logging in with an existing username returns different messages ("User already exists. Please Log in." on registration, "Password is not correct for the given username." on login). The attacker can enumerate existing users without authentication or authorization. 
+The application reveals whether a given user exists in the system through different responses from the login and registration endpoints. Registering or logging in with an existing username and an inalid password returns different messages ("User already exists. Please Log in." on registration, "Password is not correct for the given username." on login). The attacker can enumerate existing users without authentication or authorization. 
 
 **Steps to Reproduce**
 
-1. Send a POST /users/v1/register request with an existing username (e.g. admin), and arbitrary values in the password and email fields.
+1. Send a POST /users/v1/register request with an existing username (e.g. admin) and arbitrary values in the password and email fields.
 
 2. Verify that the server returns the "User already exists. Please Log in." message.
 
 3. Send a POST /users/v1/login request with an existing username and an invalid password.
 
-4. Verify that the server returns the "Password is not correct for the given username" message.
+4. Verify that the server returns the "Password is not correct for the given username." message.
 
 **Evidence**
 
-**1. Registering an account with already existing username**
+**1. Registering an account with an existing username**
 
 Request:
 
@@ -783,11 +783,12 @@ HTTP/1.1 200 OK
    "message":"Password is not correct for the given username."
 }
 
-**3. Logging in with a non existing username**
+**3. Logging in with a non-existing username**
 
 Request:
 
 POST /users/v1/login HTTP/1.1
+Content-Type: application/json
 
 {
    "password":"InvalidPassword",
@@ -805,16 +806,16 @@ HTTP/1.1 200 OK
 
 **Impact**
 
-User enumeration allows the attacker to determine which accounts exist in the system without authentication or authorization and without rate limiting. A harvested list of usernames helps prepare phishing attacks, credentials stuffing, and brute-force attacks, and chaining the user enumeration vulnerability with the unauthorized password change vulnerability (F-06) helps significantly with account takeover. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
+User enumeration allows the attacker to determine which accounts exist in the system without authentication or authorization and without rate limiting. A harvested list of usernames helps prepare phishing attacks, credential stuffing, and brute-force attacks, and chaining the user enumeration vulnerability with the unauthorized password change vulnerability (F-06) helps significantly with account takeover. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
 
 **Remediation**
 
-1. Return the same, single response to all failed login and registration requests (e.g. "Invalid Credentials" or "Unable to process the request"), regardless of whether the username exists.
+1. Return the same, single response to all failed login and registration requests (e.g. "Invalid credentials" or "Unable to process the request"), regardless of whether the username exists.
 
 2. Use the same HTTP status code and a similar response time in both cases, so that the difference is not revealed through the status code, response body, or timing.
 
-3. Implement rate limiting on endpoints that contain login and registration functions (per IP addresses and per account), to limit mass enumeration.
+3. Implement rate limiting on endpoints that contain login and registration functions (per IP address and per account), to limit mass enumeration.
 
 4. Consider implementing email address verification after registration instead of disclosing in the response that an account already exists.
 
-5. Monitor and alert on unusual activity (e.g. mass login/register requests from one source).
+5. Monitor and alert on unusual activity (e.g. mass login and registration requests from one source).
