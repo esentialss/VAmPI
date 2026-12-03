@@ -85,7 +85,7 @@ The assessment was limited to VAmPI, a vulnerable training application.
 | Attribute | Details |
 |---|---|
 |Target | VAmPI|
-|Target | 127.0.0.1:5000|
+|Address | 127.0.0.1:5000|
 |Assessment environment | Authorized vulnerable training application|
 
 **Exposed endpoints:**
@@ -658,7 +658,7 @@ Unauthorized password change allows the attacker to take over any chosen user's 
 
 **Description**
 
-The application has exposed /users/v1/_debug debug endpoint, which retrieves users' email addresses, usernames, passwords, and admin flags. The endpoint shouldn't be available in production environment. Exposing the endpoint allows the attacker to harvest a list of users' sensitive data within a couple of minutes. 
+The application has exposed the /users/v1/_debug debug endpoint, which retrieves users' email addresses, usernames, passwords, and admin flags. The endpoint shouldn't be available in the production environment. Exposing the endpoint allows the attacker to harvest a list of users' sensitive data within a couple of minutes. 
 
 **Steps to Reproduce**
 
@@ -701,7 +701,7 @@ Response:
 
 **Impact**
 
-Exposing users' sensitive data through the /users/v1/_debug endpoint allows the attacker to harvest users' data list containing usernames, email addresses, passwords, and admin flags. Harvested data can be used in phishing campaigns, credential stuffing, and social engineering attacks. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
+Exposing users' sensitive data through the /users/v1/_debug endpoint allows the attacker to harvest a list of users' data containing usernames, email addresses, passwords, and admin flags. Harvested data can be used in phishing campaigns, credential stuffing, and social engineering attacks. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
 
 **Remediation**
 
@@ -723,19 +723,19 @@ Exposing users' sensitive data through the /users/v1/_debug endpoint allows the 
 
 **Description**
 
-The application reveals, if a given user already exists in the system, because of different login and register endpoint answers. Registering or login in with already exists username, return the "Password is not correct for the given username, Username does not exist. Please Log in" answers. The attacker can check the list of already existing users without authentication or authorization. 
+The application reveals whether a given user exists in the system through different responses from the login and registration endpoints. Registering or logging in with an existing username returns different messages ("User already exists. Please Log in." on registration, "Password is not correct for the given username." on login). The attacker can enumerate existing users without authentication or authorization. 
 
 **Steps to Reproduce**
 
-1. Send a POST /users/v1/register request with a username that exists (e.g. admin), and any data in password and email field.
+1. Send a POST /users/v1/register request with an existing username (e.g. admin), and arbitrary values in the password and email fields.
 
-2. Verify that the server returns "User already exists. Please Log in." message.
+2. Verify that the server returns the "User already exists. Please Log in." message.
 
-3. Send a POST /users/v1/login request with a existing username, and invalid password.
+3. Send a POST /users/v1/login request with an existing username and an invalid password.
 
-4. Verify that the server returns "Password is not correct for the given username" message.
+4. Verify that the server returns the "Password is not correct for the given username" message.
 
-**Steps to Reproduce**
+**Evidence**
 
 **1. Registering an account with already existing username**
 
@@ -751,7 +751,7 @@ Content-Type: application/json
    "username":"admin"
 }
 
-Respone:
+Response:
 
 HTTP/1.1 200 OK
 
@@ -761,7 +761,7 @@ HTTP/1.1 200 OK
 }
 
 
-**2. Logging in with valid a username and invalid password**
+**2. Logging in with a valid username and an invalid password**
 
 Request:
 
@@ -783,18 +783,38 @@ HTTP/1.1 200 OK
    "message":"Password is not correct for the given username."
 }
 
+**3. Logging in with a non existing username**
+
+Request:
+
+POST /users/v1/login HTTP/1.1
+
+{
+   "password":"InvalidPassword",
+   "username":"NonExistingUsername"
+}
+
+Response:
+
+HTTP/1.1 200 OK
+
+{
+   "status":"fail",
+   "message":"Username does not exist"
+}
+
 **Impact**
 
-User enumeration allows the attacker to determine, which accounts exists in the system, without authentication, authorization, and rate limiting. Harvested list of usernames helps preparing the phishing attacks, credential stuffing, and brute-forcing, and chaining User enumeration vulnerability with unauthorized password change vulnerability (F-06) help a lot with the accounts takeover. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
+User enumeration allows the attacker to determine which accounts exist in the system without authentication or authorization and without rate limiting. A harvested list of usernames helps prepare phishing attacks, credentials stuffing, and brute-force attacks, and chaining the user enumeration vulnerability with the unauthorized password change vulnerability (F-06) helps significantly with account takeover. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
 
 **Remediation**
 
-1. Return only one, the same answer to all of the failed login and registering requests (e.g. "Invalid Credentials" or "Unable to process the request"), even if te username exists or no.
+1. Return the same, single response to all failed login and registration requests (e.g. "Invalid Credentials" or "Unable to process the request"), regardless of whether the username exists.
 
-2. Use the same HTTP code and similar answer time in two cases, so the difference will not be revealed through status, HTTP code, and delay.
+2. Use the same HTTP status code and a similar response time in both cases, so that the difference is not revealed through the status code, response body, or timing.
 
-3. Implement rate limiting on endpoints that contains login and register function (for IP address and account), to limit mass enumeration.
+3. Implement rate limiting on endpoints that contain login and registration functions (per IP addresses and per account), to limit mass enumeration.
 
-4. Consider implementing a email address verification after registration instead of informing that an account already exists in the response.
+4. Consider implementing email address verification after registration instead of disclosing in the response that an account already exists.
 
-5. Monitor and alert untypical activity (e.g. mass login/register requests from one source).
+5. Monitor and alert on unusual activity (e.g. mass login/register requests from one source).
