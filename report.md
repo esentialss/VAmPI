@@ -830,34 +830,34 @@ User enumeration allows the attacker to determine which accounts exist in the sy
 
 **Description**
 
-The application do not restrict number of requests sent to the authorization and user data endpoints. Reported in F-03, F-04, and F-08; endpoints can be requested a lot of time without rate limiting, which can lead to harvesting users' data within couple of minutes and enumerate existing username without authorization. The identical lack of the rate limiting exist in the password change endpoint (F-06), which allows to multiple password guessing attempts.
+The application does not restrict the number of requests sent to the authentication and user-data endpoints. As reported in F-03, F-04, F-07, and F-08, the endpoints can be requested many times without rate limiting, which can lead to harvesting users' data within a couple of minutes and enumerating existing usernames without authorization. The same lack of rate limiting exists in the password change endpoint (F-06), which allows multiple password-guessing attempts.
 
 **Steps to Reproduce**
 
 1. Send a series of POST requests to the /users/v1/login endpoint with different usernames and invalid passwords at short intervals.
 
-2. Verify that the server still process requests and returns messages described in F-08, without responses about rate limit and longer response delay.
+2. Verify that the server still processes requests and returns the messages described in F-08, without rate-limit responses or increasing response delays.
 
 3. Send a series of GET /users/v1 and GET /users/v1/_debug requests without authorization.
 
-4. Verify that the every request response with a list of the usernames described in F-04 and F-07 and that throttling was not applied.
+4. Verify that every request responds with the user data described in F-03, F-04 and F-07 and that throttling is not applied.
 
-5. Send a series of PUT /users/v1/{username}/password request with a authorization token and different passwords; verify that the responses are not limited.
+5. Send a series of PUT /users/v1/{username}/password requests with an authorization token and different passwords; verify that the responses are not limited.
 
 **Evidence**
 
-Requests and responses was not noted for this finding. No rate limiting are documented in the F-03, F-04, and F-08, where mass data harvesting, collecting a list of users' data, and repeating authorization requests was described. Not provided any additional evidences.
+Requests and responses were not captured for this finding. The absence of rate limiting is documented in F-03, F-04, F-07, and F-08 where mass data harvesting, collecting user data, and repeating authentication requests were described. No additional evidence was provided.
 
 **Impact**
 
-The lack of rate limiting allows the attacker to automate credential stuffing and brute-force attacks to the logging endpoint, enumerate existing usernames (F-08) and mass users' data harvest (F-03, F-04, F-07). Increase the effects of the unauthorized password change (F-06) and account take over risk. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
+The lack of rate limiting allows an attacker to automate credential stuffing and brute-force attacks against the login endpoint, enumerate existing usernames (F-08), and harvest user data at scale (F-03, F-04, F-07). It increases the impact of the unauthorized password change (F-06) and the account-takeover risk. From a business perspective, it can result n compliance violations if users data is subject to protection (e.g., GDPR).
 
 **Remediation**
 
-1. Implement rate limit of requests per IP addresses and per accounts with delay and the account blockade after a lot of failed login requests according to 1.5 recommendation.
+1. Implement request rate limits per IP address and per account, with progressive delays and temporary account lockout after multiple failed login attempts, as recommended in Section 1.5, Recommendation 8.
 
-2. Apply restrictions also to the registration and password change endpoints, to limit the possibility of the mass data harvest and username enumeration.
+2. Apply the same restriction to the registration and password-change endpoints to limit mass account creation abuse and username enumeration.
 
-3. Apply restrictions to the endpoint that returns users' data: GET /users/v1, GET /users/v1/{username}, and GET /users/v1/_debug.
+3. Apply restrictions to endpoints that return user data: GET /users/v1, GET /users/v1/{username}, and GET /users/v1/_debug.
 
-4. Response with the same 429 Too Many Requests message, after exceeding a requests limit, monitor and alert unusual amount of request from the same source.
+4. Respond with a consistent 429 Too Many Requests response after the request limit is exceeded, and monitor and alert on an unusual number of requests from the same source.
