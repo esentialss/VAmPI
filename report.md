@@ -820,11 +820,11 @@ User enumeration allows the attacker to determine which accounts exist in the sy
 
 5. Monitor and alert on unusual activity (e.g. mass login and registration requests from one source).
 
-## F-09: Unrestricted number of requests (rate limiting).
+## F-09: Unrestricted number of requests (rate limiting)
 
 **Severity:** Medium
 
-**Endpoint/Component:** POST /users/1/login, POST /users/v1/register, PUT /users/v1/{username}/password, GET /users/v1, GET /users/v1/{username}, GET /users/v1/_debug
+**Endpoint/Component:** POST /users/v1/login, POST /users/v1/register, PUT /users/v1/{username}/password, GET /users/v1, GET /users/v1/{username}, GET /users/v1/_debug
 
 **OWASP Reference:** API4:2023 - Unrestricted Resource Consumption
 
@@ -840,23 +840,23 @@ The application does not restrict the number of requests sent to the authenticat
 
 3. Send a series of GET /users/v1 and GET /users/v1/_debug requests without authorization.
 
-4. Verify that every request responds with the user data described in F-03, F-04 and F-07 and that throttling is not applied.
+4. Verify that every request responds with the user data described in F-03, F-04, and F-07 and that throttling is not applied.
 
 5. Send a series of PUT /users/v1/{username}/password requests with an authorization token and different passwords; verify that the responses are not limited.
 
 **Evidence**
 
-Requests and responses were not captured for this finding. The absence of rate limiting is documented in F-03, F-04, F-07, and F-08 where mass data harvesting, collecting user data, and repeating authentication requests were described. No additional evidence was provided.
+Requests and responses were not captured for this finding. The absence of rate limiting is documented in F-03, F-04, F-07, and F-08, where mass data harvesting, collecting user data, and repeating authentication requests were described. No additional evidence was provided.
 
 **Impact**
 
-The lack of rate limiting allows an attacker to automate credential stuffing and brute-force attacks against the login endpoint, enumerate existing usernames (F-08), and harvest user data at scale (F-03, F-04, F-07). It increases the impact of the unauthorized password change (F-06) and the account-takeover risk. From a business perspective, it can result n compliance violations if users data is subject to protection (e.g., GDPR).
+The lack of rate limiting allows an attacker to automate credential stuffing and brute-force attacks against the login endpoint, enumerate existing usernames (F-08), and harvest user data at scale (F-03, F-04, F-07). It increases the impact of the unauthorized password change (F-06) and the account-takeover risk. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR).
 
 **Remediation**
 
 1. Implement request rate limits per IP address and per account, with progressive delays and temporary account lockout after multiple failed login attempts, as recommended in Section 1.5, Recommendation 8.
 
-2. Apply the same restriction to the registration and password-change endpoints to limit mass account creation abuse and username enumeration.
+2. Apply the same restrictions to the registration and password-change endpoints to limit mass account creation abuse and username enumeration.
 
 3. Apply restrictions to endpoints that return user data: GET /users/v1, GET /users/v1/{username}, and GET /users/v1/_debug.
 
