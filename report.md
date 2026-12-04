@@ -819,3 +819,45 @@ User enumeration allows the attacker to determine which accounts exist in the sy
 4. Consider implementing email address verification after registration instead of disclosing in the response that an account already exists.
 
 5. Monitor and alert on unusual activity (e.g. mass login and registration requests from one source).
+
+## F-09: Unrestricted number of requests (rate limiting).
+
+**Severity:** Medium
+
+**Endpoint/Component:** POST /users/1/login, POST /users/v1/register, PUT /users/v1/{username}/password, GET /users/v1, GET /users/v1/{username}, GET /users/v1/_debug
+
+**OWASP Reference:** API4:2023 - Unrestricted Resource Consumption
+
+**Description**
+
+The application do not restrict number of requests sent to the authorization and user data endpoints. Reported in F-03, F-04, and F-08; endpoints can be requested a lot of time without rate limiting, which can lead to harvesting users' data within couple of minutes and enumerate existing username without authorization. The identical lack of the rate limiting exist in the password change endpoint (F-06), which allows to multiple password guessing attempts.
+
+**Steps to Reproduce**
+
+1. Send a series of POST requests to the /users/v1/login endpoint with different usernames and invalid passwords at short intervals.
+
+2. Verify that the server still process requests and returns messages described in F-08, without responses about rate limit and longer response delay.
+
+3. Send a series of GET /users/v1 and GET /users/v1/_debug requests without authorization.
+
+4. Verify that the every request response with a list of the usernames described in F-04 and F-07 and that throttling was not applied.
+
+5. Send a series of PUT /users/v1/{username}/password request with a authorization token and different passwords; verify that the responses are not limited.
+
+**Evidence**
+
+Requests and responses was not noted for this finding. No rate limiting are documented in the F-03, F-04, and F-08, where mass data harvesting, collecting a list of users' data, and repeating authorization requests was described. Not provided any additional evidences.
+
+**Impact**
+
+The lack of rate limiting allows the attacker to automate credential stuffing and brute-force attacks to the logging endpoint, enumerate existing usernames (F-08) and mass users' data harvest (F-03, F-04, F-07). Increase the effects of the unauthorized password change (F-06) and account take over risk. From a business perspective, it can result in compliance violations if user data is subject to protection (e.g., GDPR). 
+
+**Remediation**
+
+1. Implement rate limit of requests per IP addresses and per accounts with delay and the account blockade after a lot of failed login requests according to 1.5 recommendation.
+
+2. Apply restrictions also to the registration and password change endpoints, to limit the possibility of the mass data harvest and username enumeration.
+
+3. Apply restrictions to the endpoint that returns users' data: GET /users/v1, GET /users/v1/{username}, and GET /users/v1/_debug.
+
+4. Response with the same 429 Too Many Requests message, after exceeding a requests limit, monitor and alert unusual amount of request from the same source.
